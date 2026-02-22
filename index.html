@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a0a00">
+<title>Melinda'nın Çiftliği</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+:root {
+  --w1:#2d1b0e;--w2:#5c3a1e;--w3:#8b5a2b;--w4:#c4884a;--w5:#e8c080;--w6:#f5deb3;
+  --g1:#1a4a0f;--g2:#2d7a1c;--g3:#4aa832;--g4:#72d94a;
+  --gold1:#7a4a00;--gold2:#c47a00;--gold3:#f5a800;--gold4:#ffd54f;--gold5:#fff59d;
+  --s1:#1a0a00;--s2:#3e1f0a;--s3:#5d3010;--s4:#7a4520;
+  --red2:#b51c1c;--red3:#e53935;
+  --gr1:#004d20;--gr2:#00873a;--gr3:#2ec95e;--gr4:#72ff9a;
+  --bl1:#003070;--bl2:#1565c0;--bl3:#42a5f5;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;height:100%;overflow:hidden}
+body{width:100%;height:100%;overflow:hidden;font-family:'VT323',monospace;background:#000;image-rendering:pixelated;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+
+/* CSS fullscreen for iOS (no native API) */
+body.fs-css{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  width:100vw!important;height:100vh!important;
+  z-index:9999;
+}
+/* Native fullscreen — make sure everything fills */
+:fullscreen body, :-webkit-full-screen body{
+  width:100vw!important;height:100vh!important;
+}
+:fullscreen html, :-webkit-full-screen html{
+  width:100vw!important;height:100vh!important;
+}
+/* Fullscreen: scale up UI elements */
+:fullscreen .hud, :-webkit-full-screen .hud,
+body.fs-css .hud{
+  height:clamp(52px,6.5vh,72px);
+  font-size:clamp(15px,1.8vw,20px);
+}
+:fullscreen .cell, :-webkit-full-screen .cell,
+body.fs-css .cell{
+  width:clamp(64px,7vw,88px);
+  height:clamp(64px,7vw,88px);
+}
+:fullscreen .panel-l, :-webkit-full-screen .panel-l,
+body.fs-css .panel-l{
+  width:clamp(175px,16vw,210px);
+}
+:fullscreen .panel-r, :-webkit-full-screen .panel-r,
+body.fs-css .panel-r{
+  width:clamp(150px,15vw,190px);
+}
+:fullscreen .p-card-title, :-webkit-full-screen .p-card-title,
+body.fs-css .p-card-title{
+  font-size:clamp(13px,1.5vw,17px);
+}
+:fullscreen .hud-chip, :-webkit-full-screen .hud-chip,
+body.fs-css .hud-chip{
+  font-size:clamp(15px,1.8vw,20px);
+  padding:4px 12px 4px 8px;
+}
+:fullscreen .hud-btn, :-webkit-full-screen .hud-btn,
+body.fs-css .hud-btn{
+  font-size:clamp(14px,1.5vw,18px);
+  padding:5px 12px;
+  min-height:38px;
+}
+:fullscreen .farm-block, :-webkit-full-screen .farm-block,
+body.fs-css .farm-block{
+  padding:12px 10px;
+}
+:fullscreen .mob-btn, :-webkit-full-screen .mob-btn,
+body.fs-css .mob-btn{
+  font-size:clamp(16px,2vw,22px);
+  padding:10px 16px;
+}
+/* Native fullscreen — make sure everything fills */
+:fullscreen body, :-webkit-full-screen body{
+  width:100vw!important;height:100vh!important;
+}
+:fullscreen html, :-webkit-full-screen html{
+  width:100vw!important;height:100vh!important;
+}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--s2)}
+::-webkit-scrollbar-thumb{background:var(--w3);border-radius:3px}
+.screen{display:none;width:100%;height:100%;position:absolute;top:0;left:0}
+.screen.active{display:flex}
+
+/* ========== INTRO ========== */
+#intro-screen{
+  flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#1a3a6b 0%,#2b6cb0 18%,#48a3d4 35%,#74c7e8 50%,#9de3f5 58%,#c4f0a0 68%,#7acc48 80%,#3a8c20 90%,#1e5010 100%);
+  transition:background 8s ease-in-out;
+}
+#intro-screen.night{background:linear-gradient(180deg,#03060d 0%,#060e24 20%,#0a1535 40%,#0d1f48 55%,#142b5a 65%,#101e0a 75%,#0b1808 88%,#050e04 100%)!important}
+.star-field{position:absolute;top:0;left:0;width:100%;height:65%;pointer-events:none;opacity:0;transition:opacity 2s;z-index:1}
+#intro-screen.night .star-field{opacity:1}
+.star-dot{position:absolute;border-radius:50%;background:#fff;animation:starTwinkle var(--dur) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes starTwinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.4)}}
+.cloud-wrap{position:absolute;pointer-events:none;z-index:3;animation:cloudFloat linear infinite}
+@keyframes cloudFloat{from{transform:translateX(calc(100vw + 400px))}to{transform:translateX(-400px)}}
+.intro-sun{position:absolute;width:80px;height:80px;top:6%;right:12%;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff9c4,#ffe57f,#ffca28,#ff8f00);box-shadow:0 0 0 8px rgba(255,214,0,.15),0 0 0 20px rgba(255,214,0,.08),0 0 60px 20px rgba(255,180,0,.5);animation:sunPulse 5s ease-in-out infinite;z-index:2}
+@keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07);box-shadow:0 0 0 14px rgba(255,214,0,.2),0 0 90px 30px rgba(255,180,0,.7)}}
+.intro-moon{position:absolute;width:65px;height:65px;top:7%;right:13%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffde7,#fff9c4,#fff176,#fdd835);box-shadow:0 0 30px 10px rgba(255,245,100,.4);display:none;z-index:2}
+#intro-screen.night .intro-sun{display:none}
+#intro-screen.night .intro-moon{display:block}
+.hill-back{position:absolute;bottom:0;left:-5%;width:110%;height:38%;background:linear-gradient(180deg,#3a8c20 0%,#2a7015 40%,#1e5010 100%);border-radius:80% 80% 0 0/60% 60% 0 0;z-index:4}
+.hill-mid{position:absolute;bottom:0;left:-5%;width:60%;height:30%;background:linear-gradient(180deg,#4aa832 0%,#3a8c20 60%);border-radius:100% 80% 0 0/80% 60% 0 0;z-index:5}
+.hill-mid2{position:absolute;bottom:0;right:-5%;width:55%;height:28%;background:linear-gradient(180deg,#4aa832 0%,#3a8c20 60%);border-radius:80% 100% 0 0/60% 80% 0 0;z-index:5}
+.ground-base{position:absolute;bottom:0;left:0;right:0;height:22%;background:linear-gradient(180deg,#4aa832 0%,#2d7a1c 30%,#1a4a0f 100%);border-top:4px solid #72d94a;z-index:6}
+/* Intro scene mobile */
+.intro-scene{position:absolute;bottom:17%;left:0;right:0;display:flex;align-items:flex-end;justify-content:center;gap:20px;padding:0 30px;z-index:7;flex-wrap:nowrap;overflow:hidden}
+@media(max-width:480px){
+  .intro-scene{gap:10px;padding:0 10px}
+  .px-barn-body{width:88px;height:56px}
+  .px-barn-roof{border-left-width:44px;border-right-width:44px;border-bottom-width:38px}
+  .px-silo-body{width:36px;height:64px}
+  .px-silo-dome{width:44px;height:24px}
+  .px-house-body{width:72px;height:48px}
+  .px-house-roof{border-left-width:36px;border-right-width:36px;border-bottom-width:30px}
+  .intro-content{margin-top:-40px}
+  .menu-btns{width:clamp(180px,80vw,240px)}
+}
+@media(max-width:360px){
+  .px-mill,.px-silo{display:none}
+}
+.px-tree{display:flex;flex-direction:column;align-items:center;animation:treeSway 4s ease-in-out infinite;transform-origin:bottom center}
+@keyframes treeSway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.px-tree-crown{width:56px;height:56px;background:radial-gradient(circle at 40% 35%,#72d94a,#4aa832,#2d7a1c);border-radius:50%;border:3px solid #1a4a0f;box-shadow:inset -6px -6px 0 rgba(0,0,0,.2)}
+.px-tree-trunk{width:16px;height:28px;background:linear-gradient(90deg,#5c3a1e,#8b5a2b,#5c3a1e);border:2px solid #3a2010}
+.px-barn{display:flex;flex-direction:column;align-items:center}
+.px-barn-roof{width:0;height:0;border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:48px solid #8b1a1a}
+.px-barn-body{width:112px;height:70px;background:linear-gradient(180deg,#c0392b,#922b21,#7b241c);border:3px solid #7b241c;position:relative}
+.px-barn-door{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:28px;height:38px;background:linear-gradient(180deg,#4a1208,#3a0d05);border:2px solid #5b1d15;border-radius:4px 4px 0 0}
+.px-barn-win{position:absolute;top:14px;width:18px;height:16px;background:linear-gradient(135deg,#87ceeb,#5ba8d4);border:2px solid #5b1d15}
+.px-silo{display:flex;flex-direction:column;align-items:center}
+.px-silo-dome{width:52px;height:28px;background:linear-gradient(90deg,#78909c,#cfd8dc,#b0bec5);border-radius:50% 50% 0 0;border:3px solid #546e7a;border-bottom:none}
+.px-silo-body{width:44px;height:80px;background:linear-gradient(90deg,#78909c 0%,#eceff1 30%,#cfd8dc 60%,#90a4ae 100%);border:3px solid #546e7a}
+.px-mill{display:flex;flex-direction:column;align-items:center}
+.px-mill-top{position:relative;width:70px;height:70px;margin-bottom:-5px}
+.px-mill-hub{position:absolute;top:50%;left:50%;width:16px;height:16px;background:radial-gradient(#ccc,#888);border-radius:50%;border:2px solid #555;transform:translate(-50%,-50%);z-index:2}
+.px-mill-blades{position:absolute;top:0;left:0;width:100%;height:100%;animation:millSpin 7s linear infinite}
+@keyframes millSpin{to{transform:rotate(360deg)}}
+.px-mill-blade{position:absolute;width:10px;height:30px;background:linear-gradient(180deg,#e0e0e0,#9e9e9e);border:1px solid #757575;border-radius:3px 3px 0 0;left:50%;margin-left:-5px;transform-origin:50% 100%}
+.px-mill-base{width:38px;height:70px;background:linear-gradient(90deg,#bdbdbd 0%,#eeeeee 40%,#e0e0e0 60%,#9e9e9e 100%);border:2px solid #757575;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.px-house{display:flex;flex-direction:column;align-items:center}
+.px-house-roof{width:0;height:0;border-left:50px solid transparent;border-right:50px solid transparent;border-bottom:38px solid #8b4513}
+.px-house-body{width:88px;height:58px;background:linear-gradient(180deg,#f5e6c8,#e8d4a8,#d4b880);border:3px solid #a07840;position:relative}
+.px-house-door{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:18px;height:28px;background:linear-gradient(180deg,#6b3a1e,#4a2510);border:2px solid #3a1a08;border-radius:3px 3px 0 0}
+.px-house-win{position:absolute;top:10px;width:20px;height:18px;background:linear-gradient(135deg,#c8e8ff,#87ceeb);border:2px solid #6b5030}
+.px-tractor{display:flex;flex-direction:column;align-items:flex-start;animation:tractorBounce 2s ease-in-out infinite}
+@keyframes tractorBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.px-tractor-cabin{width:38px;height:28px;background:linear-gradient(180deg,#e53935,#b71c1c);border:3px solid #7f0000;border-radius:4px 4px 0 0;margin-left:28px;position:relative}
+.px-tractor-cabin::before{content:'';position:absolute;top:4px;left:4px;right:4px;bottom:4px;background:linear-gradient(135deg,#80d8ff,#29b6f6);border:1px solid #555;border-radius:2px}
+.px-tractor-body{width:90px;height:42px;background:linear-gradient(180deg,#e53935,#c62828,#b71c1c);border:3px solid #7f0000;border-radius:2px 8px 2px 2px}
+.px-tractor-wheels{display:flex;justify-content:space-between;padding:0 4px;margin-top:-8px}
+.px-wheel{border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#1a1a1a);border:4px solid #444;animation:wheelRoll .8s linear infinite}
+@keyframes wheelRoll{to{transform:rotate(360deg)}}
+.pw-big{width:30px;height:30px;border-width:5px}
+.pw-sm{width:20px;height:20px}
+.scene-flowers{position:absolute;bottom:18%;left:0;right:0;pointer-events:none;z-index:6}
+.scene-flower{position:absolute;animation:sceneFlowerSway var(--sw) ease-in-out infinite;animation-delay:var(--d)}
+@keyframes sceneFlowerSway{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-3px)}}
+.intro-content{position:relative;z-index:20;display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:-60px}
+.title-frame{background:linear-gradient(160deg,#5c3a1e,#8b5a2b,#c4884a,#8b5a2b,#5c3a1e);border:5px solid #3a2010;border-radius:8px;padding:14px 36px 10px;box-shadow:0 8px 0 #1a0a00,0 12px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.15);position:relative}
+.title-frame::before,.title-frame::after{content:'🌻';position:absolute;top:50%;transform:translateY(-50%);font-size:28px}
+.title-frame::before{left:10px}
+.title-frame::after{right:10px}
+.title-top{font-size:13px;color:var(--w5);text-align:center;letter-spacing:4px;text-shadow:1px 1px 0 #1a0a00;margin-bottom:2px}
+.title-main{font-size:clamp(28px,4.5vw,48px);color:var(--gold4);text-shadow:3px 3px 0 #3a2010,-1px -1px 0 #1a0a00,0 0 20px rgba(245,168,0,.5);letter-spacing:2px;white-space:nowrap;line-height:1;animation:titleGlow 3s ease-in-out infinite}
+@keyframes titleGlow{0%,100%{text-shadow:3px 3px 0 #3a2010,-1px -1px 0 #1a0a00,0 0 20px rgba(245,168,0,.4)}50%{text-shadow:3px 3px 0 #3a2010,-1px -1px 0 #1a0a00,0 0 40px rgba(245,168,0,.8)}}
+.title-sub{font-size:14px;color:var(--g4);text-align:center;letter-spacing:2px;text-shadow:1px 1px 0 #1a0a00;margin-top:2px}
+.menu-btns{display:flex;flex-direction:column;gap:10px;width:clamp(200px,40vw,260px)}
+.menu-btn{font-family:'VT323',monospace;font-size:clamp(18px,3vw,24px);padding:12px 20px;border-radius:6px;cursor:pointer;letter-spacing:1px;text-shadow:2px 2px 0 rgba(0,0,0,.4);transition:transform .1s,box-shadow .1s;text-align:center;white-space:nowrap;touch-action:manipulation;min-height:48px}
+.menu-btn:active{transform:translateY(3px)!important}
+.btn-play{background:linear-gradient(180deg,#4caf50,#2e7d32,#1b5e20);border:4px solid #1b5e20;box-shadow:0 6px 0 #0a2e0a,0 8px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.2);color:#e8f5e9}
+.btn-play:hover{transform:translateY(-3px);box-shadow:0 9px 0 #0a2e0a}
+.btn-continue{background:linear-gradient(180deg,#f5a800,#c47a00,#7a4a00);border:4px solid #7a4a00;box-shadow:0 6px 0 #3a2000,0 8px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.2);color:#fffde7}
+.btn-continue:hover{transform:translateY(-3px)}
+.btn-wood{background:linear-gradient(180deg,#c4884a,#8b5a2b,#5c3a1e);border:4px solid #3a2010;box-shadow:0 6px 0 #1a0a00,0 8px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.15);color:var(--w5)}
+.btn-wood:hover{transform:translateY(-3px)}
+
+/* ========== GAME SCREEN ========== */
+#game-screen{flex-direction:column;background:linear-gradient(160deg,#2d1b0e,#3a2208,#2a1804);overflow:hidden;position:relative}
+
+/* 4-phase day/night overlay */
+#day-overlay{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  pointer-events:none;z-index:15;
+  background:transparent;
+  mix-blend-mode:screen;
+  transition:background 5s ease-in-out;
+}
+/* Sun & Moon removed — phase shown via HUD icon only */
+
+/* Side quest mini-list */
+.sq-item{display:flex;flex-direction:column;gap:3px;margin-bottom:6px;padding:5px 6px;background:rgba(0,20,8,.5);border-radius:4px;border:1px solid rgba(46,201,94,.2)}
+.sq-item.sq-claimable{border-color:#69f0ae;background:rgba(0,50,20,.5);animation:sqGlow 1.4s ease-in-out infinite}
+@keyframes sqGlow{0%,100%{box-shadow:0 0 4px rgba(105,240,174,.2)}50%{box-shadow:0 0 10px rgba(105,240,174,.5)}}
+.sq-item.sq-done{opacity:.5;border-color:rgba(245,168,0,.2)}
+.sq-icon-desc{display:flex;align-items:flex-start;gap:4px;font-size:13px;color:var(--w5);line-height:1.3;word-break:break-word}
+.sq-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.sq-prog-row{display:flex;align-items:center;gap:4px;margin-top:2px}
+.sq-bar{flex:1;height:5px;background:rgba(0,0,0,.4);border-radius:2px;overflow:hidden}
+.sq-bar-fill{height:100%;background:linear-gradient(90deg,#00c853,#69f0ae);border-radius:2px;transition:width .5s}
+.sq-count{font-size:11px;color:#69f0ae;flex-shrink:0;white-space:nowrap}
+.sq-claim-btn{font-family:'VT323',monospace;font-size:13px;padding:3px 8px;background:linear-gradient(180deg,#ffd54f,#c47a00);border:1px solid #7a4a00;border-radius:3px;color:#1a0a00;cursor:pointer;align-self:flex-end;margin-top:2px;animation:goldShine 1.5s ease-in-out infinite;touch-action:manipulation}
+
+/* HUD */
+.hud{height:clamp(48px,7vh,58px);background:linear-gradient(180deg,#4a2a10,#3a1e08,#2a1504);border-bottom:3px solid #7a4520;display:flex;align-items:center;padding:0 6px;gap:4px;flex-shrink:0;z-index:16;position:relative;box-shadow:0 3px 15px rgba(0,0,0,.5);transition:background 6s ease-in-out, border-bottom-color 6s ease-in-out;padding-top:env(safe-area-inset-top,0px)}
+.hud-chip{display:flex;align-items:center;gap:4px;background:linear-gradient(160deg,#5c3a1e,#3a2010);border:2px solid #8b5a2b;border-radius:20px;padding:3px 8px 3px 6px;font-size:clamp(13px,2vw,18px);color:var(--gold4);cursor:pointer;white-space:nowrap;transition:border-color .2s;min-height:34px;touch-action:manipulation}
+.hud-chip:hover{border-color:var(--gold3)}
+.hud-chip-val{color:var(--gold5);font-weight:bold}
+.xp-wrap{flex:1;min-width:60px;height:24px;background:#1a0a00;border:2px solid #5c3a1e;border-radius:12px;overflow:hidden;position:relative}
+.xp-fill{height:100%;background:linear-gradient(90deg,#00c853,#64dd17,#aeea00);border-radius:12px;transition:width .6s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden}
+.xp-fill::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);animation:xpShine 2.5s linear infinite}
+@keyframes xpShine{to{left:200%}}
+@keyframes xpCapPulse{0%,100%{opacity:.8}50%{opacity:1;filter:brightness(1.2)}}
+.xp-lbl{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,.9);text-shadow:1px 1px 0 rgba(0,0,0,.5);pointer-events:none}
+.hud-right{margin-left:auto;display:flex;gap:5px}
+.hud-btn{font-family:'VT323',monospace;font-size:clamp(13px,2vw,16px);padding:4px 8px;background:linear-gradient(180deg,#5c3a1e,#3a2010);border:2px solid #8b5a2b;border-radius:4px;color:var(--gold4);cursor:pointer;transition:all .15s;white-space:nowrap;min-height:34px;touch-action:manipulation}
+.hud-btn:hover{background:linear-gradient(180deg,#8b5a2b,#5c3a1e);border-color:var(--gold3);transform:translateY(-1px)}
+.hud-btn.mkt{background:linear-gradient(180deg,#1565c0,#0d47a1);border-color:#42a5f5;color:#e3f2fd}
+.hud-btn.mkt:hover{background:linear-gradient(180deg,#1976d2,#1565c0);border-color:#90caf9}
+
+/* LAYOUT */
+.game-main{display:flex;flex:1;overflow:hidden;min-height:0}
+.panel-l{width:clamp(155px,18vw,185px);flex-shrink:0;background:linear-gradient(180deg,rgba(62,31,10,.95),rgba(42,21,5,.98));border-right:3px solid #5c3a1e;display:flex;flex-direction:column;gap:8px;padding:8px 6px;overflow-y:auto}
+.panel-r{width:clamp(120px,15vw,150px);flex-shrink:0;background:linear-gradient(180deg,rgba(62,31,10,.95),rgba(42,21,5,.98));border-left:3px solid #5c3a1e;display:flex;flex-direction:column;padding:8px 6px;overflow-y:auto}
+.panel-c{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:column;gap:12px;background-color:#1a1005;background-image:radial-gradient(ellipse at 20% 20%,rgba(74,168,50,.07),transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(245,168,0,.05),transparent 50%),linear-gradient(160deg,#2a1a08,#1a1005,#250e00);-webkit-overflow-scrolling:touch}
+.p-card{background:linear-gradient(160deg,rgba(92,58,30,.8),rgba(58,32,16,.9));border:2px solid #7a4520;border-radius:6px;padding:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 8px rgba(0,0,0,.3)}
+.p-card-title{font-size:clamp(12px,1.5vw,14px);color:var(--gold4);text-align:center;border-bottom:1px solid rgba(139,90,43,.5);padding-bottom:4px;margin-bottom:6px;text-shadow:0 0 8px rgba(245,168,0,.4);letter-spacing:.5px}
+.tool-btn{font-family:'VT323',monospace;font-size:clamp(13px,2vw,15px);width:100%;padding:6px 6px;margin-bottom:5px;background:linear-gradient(180deg,#3a2010,#2a1508);border:2px solid #5c3a1e;border-radius:5px;color:var(--w5);cursor:pointer;text-align:left;transition:all .15s;touch-action:manipulation}
+.tool-btn:hover{background:linear-gradient(180deg,#5c3a1e,#3a2010);border-color:var(--w4);color:var(--w6)}
+.tool-btn.active{background:linear-gradient(180deg,#00873a,#004d20);border-color:#2ec95e;color:#e8fef0;box-shadow:0 0 12px rgba(46,201,94,.3)}
+.stat-row{display:flex;align-items:center;justify-content:space-between;font-size:clamp(11px,1.6vw,13px);color:var(--w5);margin-bottom:4px;padding:2px 0}
+.stat-val{color:var(--gold4);font-size:clamp(13px,1.9vw,16px);text-shadow:0 0 8px rgba(245,168,0,.4)}
+
+/* ===== FARM AREA ===== */
+/* Farms lay out horizontally side by side */
+.farms-wrapper{display:flex;flex-direction:row;gap:14px;flex-wrap:nowrap;align-items:flex-start;min-height:180px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:6px}
+.farms-wrapper::-webkit-scrollbar{height:4px}
+.farms-wrapper::-webkit-scrollbar-track{background:rgba(0,0,0,.3);border-radius:2px}
+.farms-wrapper::-webkit-scrollbar-thumb{background:#5c3a1e;border-radius:2px}
+
+.farm-block{
+  background:linear-gradient(180deg,rgba(30,15,5,.6),rgba(20,10,3,.7));
+  border:3px solid #7a4520;border-radius:8px;padding:10px;
+  position:relative;
+  box-shadow:0 0 0 2px #3a2010,0 4px 20px rgba(0,0,0,.5);
+  flex-shrink:0;
+  transition:box-shadow .3s;
+}
+.farm-block::before{
+  content:'';position:absolute;top:-6px;left:10px;right:10px;height:6px;
+  background:repeating-linear-gradient(90deg,#7a4520 0px,#7a4520 14px,#5c3a1e 14px,#5c3a1e 16px,#8b5a2b 16px,#8b5a2b 30px,#5c3a1e 30px,#5c3a1e 32px);
+  border-radius:2px 2px 0 0;
+}
+.farm-tractor-icon{font-size:15px;position:absolute;top:6px;right:8px;opacity:.6;animation:tractorHover 1.2s ease-in-out infinite}
+@keyframes tractorHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+/* Auto-harvest farm styles */
+.farm-block.auto-harvest{
+  border-color:#2ec95e!important;
+  box-shadow:0 0 0 2px #004d20,0 0 18px rgba(46,201,94,.35),0 4px 20px rgba(0,0,0,.5)!important;
+}
+.farm-block.auto-harvest::before{
+  background:repeating-linear-gradient(90deg,#00873a 0px,#00873a 14px,#004d20 14px,#004d20 16px,#2ec95e 16px,#2ec95e 30px,#004d20 30px,#004d20 32px)!important;
+}
+.auto-harvest-badge{
+  position:absolute;top:-2px;right:8px;
+  background:linear-gradient(160deg,#00873a,#004d20);
+  border:2px solid #2ec95e;border-radius:0 0 6px 6px;
+  font-size:13px;padding:2px 7px;color:#b9f6ca;
+  font-family:'VT323',monospace;letter-spacing:1px;
+  animation:tractorHover 1.2s ease-in-out infinite;
+  box-shadow:0 2px 8px rgba(46,201,94,.4);
+  cursor:pointer;z-index:2;
+}
+.auto-harvest-badge.inactive{
+  background:linear-gradient(160deg,#5c3a1e,#3a2010);
+  border-color:#8b5a2b;color:var(--w4);
+  animation:none;box-shadow:none;opacity:.7;
+}
+
+/* Farm grid: 1 col per farm, grows as cells added */
+.farm-grid{display:flex;flex-direction:column;gap:6px}
+/* On mobile, allow multi-row grid layout */
+@media(max-width:700px){
+  .farm-grid{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:5px;max-width:calc(100vw - 80px)}
+}
+
+/* CELLS */
+.cell{
+  width:clamp(52px,8vw,68px);height:clamp(52px,8vw,68px);
+  background:
+    radial-gradient(ellipse at 50% 30%,rgba(100,60,20,.3),transparent 70%),
+    repeating-linear-gradient(-45deg,#3a1e08 0px,#3a1e08 3px,#4a2a10 3px,#4a2a10 9px,#3a1e08 9px,#3a1e08 12px,#301808 12px,#301808 15px);
+  border:2px solid #2a1204;border-radius:4px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;transition:transform .15s,border-color .15s,box-shadow .15s;overflow:hidden;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.cell::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.06),transparent 70%);pointer-events:none}
+.cell:hover{transform:scale(1.08) translateY(-2px);border-color:var(--gold3);box-shadow:0 4px 16px rgba(245,168,0,.35),0 0 0 1px rgba(245,168,0,.2);z-index:2}
+.cell.ready{border-color:var(--gold3)!important;animation:readyPulse 1.5s ease-in-out infinite}
+@keyframes readyPulse{0%,100%{box-shadow:0 0 14px rgba(245,168,0,.5),0 0 0 2px rgba(245,168,0,.15)}50%{box-shadow:0 0 28px rgba(245,168,0,.9),0 0 0 3px rgba(245,168,0,.3)}}
+.cell-plant{display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:1;width:100%;height:100%;padding-bottom:6px}
+.cell-hint{font-size:22px;color:rgba(255,255,255,.2);font-family:'VT323',monospace;line-height:1}
+.bloom-particle{position:absolute;pointer-events:none;font-size:10px;animation:particleRise 1.2s ease-out forwards;z-index:3}
+@keyframes particleRise{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(.5)}}
+.cell-prog{position:absolute;bottom:0;left:0;right:0;height:5px;background:rgba(0,0,0,.4);overflow:hidden}
+.cell-prog-fill{height:100%;transition:width 0.18s linear;border-radius:0 2px 2px 0}
+.cell.seed   .cell-prog-fill{background:linear-gradient(90deg,#8d6e63,#bcaaa4)}
+.cell.sprout .cell-prog-fill{background:linear-gradient(90deg,#558b2f,#aed581)}
+.cell.bloom  .cell-prog-fill{background:linear-gradient(90deg,#f57f17,#ffca28)}
+.cell.ready  .cell-prog-fill{background:linear-gradient(90deg,#ffd54f,#fff59d);width:100%!important}
+.cell-fert-badge{position:absolute;top:2px;right:2px;font-size:10px;background:rgba(0,0,0,.6);border-radius:3px;padding:0 2px;border:1px solid rgba(255,255,255,.1);z-index:5}
+/* Add cell button */
+.add-cell-btn{
+  width:clamp(52px,8vw,68px);height:clamp(52px,8vw,68px);
+  background:linear-gradient(160deg,rgba(58,32,16,.4),rgba(42,21,8,.5));
+  border:2px dashed #5c3a1e;border-radius:4px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'VT323',monospace;font-size:22px;color:var(--w4);
+  transition:all .15s;touch-action:manipulation;
+}
+.add-cell-btn:hover,.add-cell-btn:active{background:linear-gradient(160deg,rgba(92,58,30,.6),rgba(58,32,16,.7));border-color:var(--w4);color:var(--w5)}
+/* Soil dots */
+.soil-dot{position:absolute;width:3px;height:3px;background:rgba(0,0,0,.25);border-radius:50%}
+
+/* New farm button */
+.new-farm-btn{
+  background:linear-gradient(160deg,rgba(58,32,16,.5),rgba(42,21,8,.6));
+  border:2px dashed #7a4520;border-radius:8px;padding:14px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  font-family:'VT323',monospace;color:var(--w4);transition:all .2s;
+  min-width:clamp(60px,9vw,80px);flex-shrink:0;
+}
+.new-farm-btn.locked-farm{
+  opacity:.55;
+  border-style:dashed;
+  border-color:#5c3a1e;
+  cursor:not-allowed;
+  background:linear-gradient(160deg,rgba(42,21,8,.4),rgba(26,12,0,.5));
+}
+.new-farm-btn.locked-farm:hover{transform:none;border-style:dashed;border-color:#5c3a1e;box-shadow:none;color:var(--w4)}
+.new-farm-btn .plus{font-size:28px;line-height:1}
+.new-farm-btn .nfb-cost{font-size:13px;color:var(--gold3)}
+
+/* Inventory */
+.inv-item{display:flex;align-items:center;gap:5px;font-size:clamp(12px,1.7vw,14px);color:var(--w5);margin-bottom:4px;background:rgba(0,0,0,.25);border-radius:4px;padding:3px 5px;border:1px solid rgba(139,90,43,.3);transition:border-color .2s}
+.inv-item:hover{border-color:rgba(245,168,0,.4)}
+.inv-emoji{font-size:17px;flex-shrink:0}
+.inv-name{flex:1;line-height:1.2;min-width:0;overflow:hidden}
+.inv-sub{font-size:10px;color:var(--w3)}
+.inv-badge{flex-shrink:0;background:linear-gradient(160deg,#c47a00,#7a4a00);border:1px solid #f5a800;border-radius:10px;padding:1px 6px;font-size:13px;color:var(--gold5);text-shadow:1px 1px 0 rgba(0,0,0,.4);min-width:22px;text-align:center}
+
+/* ===== PIXEL FLOWER CSS ART ===== */
+.pf{position:relative;display:flex;align-items:flex-end;justify-content:center;flex-shrink:0;pointer-events:none}
+/* Stem */
+.pf-stem{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#4caf50,#388e3c);border-radius:2px;width:3px}
+/* Leaves */
+.pf-leaf{position:absolute;border-radius:50% 0;background:linear-gradient(135deg,#66bb6a,#388e3c)}
+.pf-leaf.l{right:50%;bottom:30%;transform-origin:right bottom;transform:rotate(-30deg)}
+.pf-leaf.r{left:50%;bottom:30%;transform-origin:left bottom;transform:rotate(30deg) scaleX(-1)}
+/* Petals / head */
+.pf-head{position:relative;z-index:2}
+/* Seed stage — just a bump */
+.pf-seedbump{width:8px;height:6px;background:radial-gradient(circle at 50% 40%,#8bc34a,#558b2f);border-radius:50% 50% 40% 40%;position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+/* Center of flower */
+.pf-center{border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3}
+/* Individual petal */
+.pf-petal{position:absolute;border-radius:50%;top:50%;left:50%;transform-origin:center bottom}
+/* Stardew-style grow animations */
+@keyframes pfSeedPop{0%{transform:translateX(-50%) scale(0)}60%{transform:translateX(-50%) scale(1.2)}100%{transform:translateX(-50%) scale(1)}}
+@keyframes pfSproutRise{0%{opacity:0;transform:translateY(6px) scale(.8)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pfBloomSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes pfBloomPop{0%{transform:scale(0) rotate(0deg)}70%{transform:scale(1.1) rotate(5deg)}100%{transform:scale(1) rotate(0deg)}}
+@keyframes pfReadyBounce{0%,100%{transform:translateY(0) scale(1) rotate(-2deg)}50%{transform:translateY(-5px) scale(1.08) rotate(2deg)}}
+@keyframes pfReadyGlow{0%,100%{filter:drop-shadow(0 0 4px var(--gc,gold)) drop-shadow(0 0 8px var(--gc,gold))}50%{filter:drop-shadow(0 0 10px var(--gc,gold)) drop-shadow(0 0 20px var(--gc,gold))}}
+
+/* ===== PIXEL CUSTOMER AVATARS ===== */
+/* Rendered via canvas in JS */
+.cust-avatar{image-rendering:pixelated;display:block;margin:0 auto 4px}
+
+/* ===== POPUPS ===== */
+.popup-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;padding:10px}
+.popup-overlay.active{display:flex}
+.popup{background:linear-gradient(160deg,#4a2a10,#3a1e08,#2a1504);border:3px solid #8b5a2b;border-radius:10px;padding:18px;width:min(500px,96vw);position:relative;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);animation:popIn .25s cubic-bezier(.34,1.56,.64,1);max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.popup-wide{width:min(640px,97vw)}
+.popup-title{font-size:clamp(19px,3vw,25px);color:var(--gold4);text-align:center;margin-bottom:14px;text-shadow:0 0 12px rgba(245,168,0,.4);letter-spacing:1px;border-bottom:1px solid rgba(139,90,43,.5);padding-bottom:8px}
+.popup-x{position:absolute;top:10px;right:10px;font-family:'VT323',monospace;font-size:20px;width:30px;height:30px;background:linear-gradient(180deg,#e53935,#b71c1c);border:2px solid #7f0000;border-radius:5px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.popup-x:hover{background:linear-gradient(180deg,#ff5252,#e53935);transform:scale(1.1)}
+
+/* SEED/FERT GRID POPUP — appears near cell, centered on mobile */
+.quick-popup{
+  position:fixed;z-index:300;
+  background:linear-gradient(160deg,#4a2a10,#3a1e08,#2a1504);
+  border:3px solid #8b5a2b;border-radius:10px;padding:12px;
+  box-shadow:0 12px 40px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:popIn .2s cubic-bezier(.34,1.56,.64,1);
+  width:min(320px, 94vw);
+  max-height:70vh;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.quick-popup-title{font-size:16px;color:var(--gold4);text-align:center;margin-bottom:10px;border-bottom:1px solid rgba(139,90,43,.4);padding-bottom:6px}
+.qp-close{position:absolute;top:6px;right:6px;font-family:'VT323',monospace;font-size:18px;width:24px;height:24px;background:linear-gradient(180deg,#e53935,#b71c1c);border:2px solid #7f0000;border-radius:4px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.s-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
+@media(max-width:700px){.s-grid{grid-template-columns:repeat(3,1fr)}}
+.s-card{background:linear-gradient(160deg,#3a2010,#2a1508);border:2px solid #5c3a1e;border-radius:6px;padding:8px 6px;text-align:center;cursor:pointer;font-family:'VT323',monospace;color:var(--w5);transition:all .15s;position:relative}
+.s-card:hover{background:linear-gradient(160deg,#00873a,#004d20);border-color:var(--gr3);transform:translateY(-2px) scale(1.04);color:#e8fef0;box-shadow:0 6px 16px rgba(0,0,0,.4),0 0 12px rgba(46,201,94,.3)}
+.s-card.locked{filter:grayscale(1) brightness(.5);cursor:not-allowed;pointer-events:none}
+.s-card.no-stock{opacity:.45;pointer-events:none}
+.s-emoji{font-size:26px}
+.s-name{font-size:13px;margin-top:3px}
+.s-info{font-size:11px;color:var(--w4);margin-top:2px}
+.s-badge{display:inline-block;background:linear-gradient(160deg,#c47a00,#7a4a00);border:1px solid #f5a800;border-radius:10px;padding:1px 7px;font-size:12px;color:var(--gold5);margin-top:3px}
+.s-lock-tag{position:absolute;top:3px;right:3px;font-size:10px;background:rgba(0,0,0,.6);color:var(--w4);border-radius:3px;padding:0 2px}
+
+/* Market */
+.mkt-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.mkt-tab{flex:1;min-width:70px;font-family:'VT323',monospace;font-size:clamp(12px,1.9vw,15px);padding:6px 4px;background:linear-gradient(180deg,#3a2010,#2a1508);border:2px solid #5c3a1e;color:var(--w4);cursor:pointer;border-radius:5px;text-align:center;transition:all .15s}
+.mkt-tab:hover{border-color:var(--w4);color:var(--w5)}
+.mkt-tab.active{background:linear-gradient(180deg,#1565c0,#0d47a1);border-color:#42a5f5;color:#e3f2fd;box-shadow:0 0 12px rgba(66,165,245,.3)}
+.mkt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:46vh;overflow-y:auto;padding:4px;-webkit-overflow-scrolling:touch}
+.mkt-card{background:linear-gradient(160deg,#3a2010,#2a1508);border:2px solid #5c3a1e;border-radius:6px;padding:10px 8px;text-align:center;font-family:'VT323',monospace;color:var(--w5);position:relative}
+.mkt-card.locked{filter:grayscale(.8) brightness(.65)}
+.mkt-emoji{font-size:26px}
+.mkt-name{font-size:15px;color:var(--w6);margin:3px 0}
+.mkt-info{font-size:12px;color:var(--w4);line-height:1.4}
+.mkt-lock-badge{position:absolute;top:4px;right:4px;font-size:10px;background:rgba(0,0,0,.7);color:var(--w4);border-radius:3px;padding:0 3px;border:1px solid rgba(139,90,43,.3)}
+.mkt-owned{font-size:13px;color:var(--gr3);margin-top:4px}
+
+/* Quantity picker */
+.qty-picker{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.qty-btn{font-family:'VT323',monospace;font-size:20px;width:32px;height:32px;background:linear-gradient(180deg,#5c3a1e,#3a2010);border:2px solid #8b5a2b;border-radius:4px;color:var(--gold4);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .1s;touch-action:manipulation;min-height:32px}
+.qty-btn:hover{background:linear-gradient(180deg,#8b5a2b,#5c3a1e);border-color:var(--gold3);transform:scale(1.1)}
+.qty-btn:active{transform:scale(.95)}
+.qty-val{font-size:20px;color:var(--gold5);min-width:30px;text-align:center;text-shadow:0 0 8px rgba(245,168,0,.4)}
+.qty-buy-btn{width:100%;font-family:'VT323',monospace;font-size:15px;padding:5px 10px;background:linear-gradient(180deg,#00873a,#004d20);border:2px solid #2ec95e;border-radius:4px;color:#e8fef0;cursor:pointer;margin-top:6px;transition:all .15s}
+.qty-buy-btn:hover{background:linear-gradient(180deg,#2ec95e,#00873a);transform:translateY(-1px)}
+.qty-buy-btn:disabled{background:#2a1508;border-color:#3a2010;color:var(--w3);cursor:not-allowed;transform:none}
+.qty-total{font-size:13px;color:var(--gold4);text-align:center;margin-top:4px}
+
+/* Settings */
+.sett-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:17px;color:var(--w5)}
+.toggle-btn{font-family:'VT323',monospace;font-size:14px;padding:4px 12px;border-radius:4px;border:2px solid;cursor:pointer;transition:all .15s}
+.toggle-btn.on{background:linear-gradient(180deg,#00873a,#004d20);border-color:#2ec95e;color:#e8fef0}
+.toggle-btn.off{background:linear-gradient(180deg,#b71c1c,#7f0000);border-color:#e53935;color:#fff}
+.sett-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.sett-btn{font-family:'VT323',monospace;font-size:17px;padding:8px 16px;border-radius:5px;cursor:pointer;letter-spacing:1px;transition:all .15s;text-align:center}
+.sett-btn:hover{transform:translateY(-2px)}
+.sett-btn.save{background:linear-gradient(180deg,#00873a,#004d20);border:2px solid #2ec95e;color:#e8fef0}
+.sett-btn.quit{background:linear-gradient(180deg,#c62828,#7f0000);border:2px solid #e53935;color:#fff}
+.sett-btn.reset{background:linear-gradient(180deg,#546e7a,#263238);border:2px solid #78909c;color:#eceff1}
+.about-lines p{font-size:16px;color:var(--w5);padding:4px 0;border-bottom:1px solid rgba(139,90,43,.2);line-height:1.4}
+
+/* ===== GÖREV POPUP ===== */
+.quest-popup-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:250;align-items:center;justify-content:center;padding:10px}
+.quest-popup-overlay.active{display:flex}
+.quest-popup{background:linear-gradient(160deg,#0d2208,#1a3a10,#0a2010);border:3px solid #2ec95e;border-radius:10px;padding:18px;width:min(520px,96vw);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.8),0 0 30px rgba(46,201,94,.15),inset 0 1px 0 rgba(255,255,255,.05);animation:popIn .25s cubic-bezier(.34,1.56,.64,1)}
+.quest-popup-title{font-size:clamp(20px,3vw,26px);color:#72ff9a;text-align:center;margin-bottom:14px;text-shadow:0 0 12px rgba(46,201,94,.5);letter-spacing:1px;border-bottom:1px solid rgba(46,201,94,.3);padding-bottom:8px}
+.quest-level-group{margin-bottom:14px}
+.quest-level-header{font-size:15px;color:var(--gold4);letter-spacing:1px;margin-bottom:6px;padding:3px 8px;background:linear-gradient(90deg,rgba(245,168,0,.15),transparent);border-left:3px solid var(--gold3);border-radius:0 4px 4px 0}
+.quest-grid{display:flex;flex-direction:column;gap:6px}
+.quest-row{display:flex;align-items:center;gap:8px;background:linear-gradient(160deg,rgba(0,30,10,.7),rgba(0,20,8,.9));border:2px solid rgba(46,201,94,.25);border-radius:7px;padding:8px 10px;transition:border-color .2s}
+.quest-row.done{border-color:var(--gold3);background:linear-gradient(160deg,rgba(50,30,0,.7),rgba(30,18,0,.9))}
+.quest-row.claimable{border-color:#69f0ae;background:linear-gradient(160deg,rgba(0,80,30,.5),rgba(0,50,20,.7));animation:claimPulse 1.4s ease-in-out infinite}
+@keyframes claimPulse{0%,100%{box-shadow:0 0 8px rgba(105,240,174,.3)}50%{box-shadow:0 0 20px rgba(105,240,174,.7)}}
+.quest-row-icon{font-size:22px;flex-shrink:0;width:30px;text-align:center}
+.quest-row-body{flex:1;min-width:0}
+.quest-row-desc{font-size:14px;color:var(--w5);line-height:1.2}
+.quest-row-reward{font-size:12px;color:var(--gold4);margin-top:2px}
+.quest-row-prog-wrap{margin-top:4px}
+.quest-row-prog{height:5px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden}
+.quest-row-prog-fill{height:100%;background:linear-gradient(90deg,#00c853,#69f0ae);border-radius:3px;transition:width .5s ease}
+.quest-row-count{font-size:12px;color:#69f0ae;margin-top:2px}
+.quest-claim-btn{font-family:'VT323',monospace;font-size:15px;padding:5px 10px;background:linear-gradient(180deg,#ffd54f,#f5a800,#c47a00);border:2px solid #7a4a00;border-radius:5px;color:#1a0a00;cursor:pointer;flex-shrink:0;transition:all .15s;text-align:center;white-space:nowrap;animation:goldShine 1.5s ease-in-out infinite}
+@keyframes goldShine{0%,100%{box-shadow:0 0 6px rgba(245,168,0,.4)}50%{box-shadow:0 0 16px rgba(245,168,0,.9)}}
+.quest-claim-btn:hover{transform:scale(1.07)}
+.quest-done-badge{font-size:18px;flex-shrink:0;color:var(--gold4)}
+.quest-locked-badge{font-size:12px;color:var(--w3);flex-shrink:0;opacity:.6}
+/* Mob quest btn */
+.mob-btn-quest{background:linear-gradient(180deg,#1a3a10,#0d2208)!important;border-color:#2ec95e!important;color:#72ff9a!important;position:relative}
+.quest-badge{position:absolute;top:-4px;right:-4px;background:#e53935;border-radius:50%;width:14px;height:14px;font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;border:1px solid #7f0000}
+
+/* ===== MÜŞTERİ DİYALOG BALONU ===== */
+.cust-balloon{position:relative;margin-bottom:6px;padding:5px 9px 5px 9px;border-radius:8px;font-size:13px;font-style:italic;line-height:1.35;transition:background .4s,border-color .4s,color .4s}
+.cust-balloon::after{content:'';position:absolute;bottom:-7px;left:14px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
+.cust-balloon.greet{background:rgba(20,10,0,.6);border:1.5px solid #ffd54f;color:#ffe082}
+.cust-balloon.greet::after{border-top:7px solid #ffd54f}
+.cust-balloon.accept{background:rgba(0,40,15,.8);border:1.5px solid #2ec95e;color:#b9f6ca}
+.cust-balloon.accept::after{border-top:7px solid #2ec95e}
+.cust-balloon.reject{background:rgba(40,5,20,.8);border:1.5px solid #f48fb1;color:#fce4ec}
+.cust-balloon.reject::after{border-top:7px solid #f48fb1}
+#customer-panel{position:fixed;bottom:clamp(70px,12vh,100px);right:10px;width:clamp(190px,26vw,235px);z-index:100;display:flex;flex-direction:column;gap:8px}
+.cust-card{background:linear-gradient(160deg,#3a2010,#2a1508);border:3px solid #8b5a2b;border-radius:8px;padding:10px;font-family:'VT323',monospace;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:custSlideIn .4s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden}
+.cust-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#8b5a2b,#f5a800,#8b5a2b)}
+@keyframes custSlideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.cust-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cust-info .cust-name{font-size:15px;color:var(--gold4);font-weight:bold}
+.cust-info .cust-offer{font-size:14px;color:var(--w5);margin-top:2px}
+.cust-timer-bar{height:5px;background:rgba(0,0,0,.4);border-radius:3px;overflow:hidden;margin:4px 0 7px}
+.cust-timer-fill{height:100%;border-radius:3px;transition:width .5s linear;background:linear-gradient(90deg,#e53935,#f57c00,#66bb6a)}
+.cust-btns{display:flex;gap:6px}
+.cust-btns button{flex:1;font-family:'VT323',monospace;font-size:16px;padding:8px;border-radius:4px;cursor:pointer;transition:all .15s;min-height:40px;touch-action:manipulation}
+.cust-btns button:hover{transform:translateY(-1px)}
+.btn-ok{background:linear-gradient(180deg,#00873a,#004d20);border:2px solid #2ec95e;color:#e8fef0}
+.btn-no{background:linear-gradient(180deg,#c62828,#7f0000);border:2px solid #e53935;color:#fff}
+
+/* ===== NOTIFICATIONS ===== */
+#notif-box{position:fixed;top:clamp(52px,8vh,62px);left:10px;z-index:300;display:flex;flex-direction:column;gap:5px;pointer-events:none;max-width:calc(60vw)}
+.notif{font-family:'VT323',monospace;font-size:clamp(13px,2vw,17px);padding:6px 12px;border-radius:6px;border:2px solid;animation:notifSlide .3s ease-out;max-width:clamp(200px,50vw,280px);box-shadow:0 4px 12px rgba(0,0,0,.4);word-break:break-word}
+@keyframes notifSlide{from{transform:translateX(-110%);opacity:0}to{transform:translateX(0);opacity:1}}
+.notif.success{background:rgba(0,40,15,.95);border-color:#2ec95e;color:#b9f6ca}
+.notif.error{background:rgba(40,0,0,.95);border-color:#e53935;color:#ffcdd2}
+.notif.info{background:rgba(0,20,50,.95);border-color:#42a5f5;color:#bbdefb}
+
+/* Level flash */
+#level-flash{display:none;position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:500;align-items:center;justify-content:center}
+.lf-bg{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(255,215,0,.25);animation:lfBg 2s forwards}
+@keyframes lfBg{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.lf-text{font-size:clamp(34px,7vw,62px);color:var(--gold4);text-shadow:4px 4px 0 #3a2010,0 0 30px rgba(245,168,0,.8),0 0 60px rgba(245,168,0,.5);text-align:center;animation:lfScale 2s forwards;position:relative;z-index:1}
+@keyframes lfScale{0%{transform:scale(.3)}20%{transform:scale(1.15)}35%{transform:scale(.95)}45%{transform:scale(1.05)}55%{transform:scale(1)}80%{transform:scale(1);opacity:1}100%{transform:scale(1.2);opacity:0}}
+
+/* Coin sparkle */
+.coin-sparkle{position:fixed;font-family:'VT323',monospace;font-size:18px;color:var(--gold4);pointer-events:none;text-shadow:0 0 8px rgba(245,168,0,.7);animation:sparkleUp 1.2s ease-out forwards;z-index:400}
+@keyframes sparkleUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-55px) scale(.5)}}
+
+/* Butterflies */
+.butterfly{position:fixed;pointer-events:none;font-size:15px;z-index:5;animation:bfFly var(--bt) ease-in-out infinite;animation-delay:var(--bd);opacity:.7}
+@keyframes bfFly{0%{opacity:0;transform:translate(0,0) rotate(-5deg)}10%{opacity:.7}50%{opacity:.8;transform:translate(var(--bx),var(--by)) rotate(5deg) scaleX(-1)}90%{opacity:.7}100%{opacity:0;transform:translate(0,0) rotate(-5deg)}}
+
+/* Mobile quest strip */
+.mob-quest-strip-title{font-size:14px;color:#72ff9a;letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center}
+#mob-quest-strip{background:linear-gradient(160deg,rgba(0,30,10,.7),rgba(0,18,6,.85));border:2px solid rgba(46,201,94,.35);border-radius:7px;padding:8px 10px;margin-top:2px}
+@media(min-width:701px){#mob-quest-strip{display:none!important}}
+
+/* Firefly */
+.firefly{position:absolute;width:5px;height:5px;border-radius:50%;background:radial-gradient(#ffffaa,#aaff66);box-shadow:0 0 6px 3px rgba(180,255,100,.6);pointer-events:none;z-index:8;animation:fireflyAnim var(--t) ease-in-out infinite;animation-delay:var(--d);opacity:0}
+@keyframes fireflyAnim{0%,100%{opacity:0;transform:translate(0,0)}15%,85%{opacity:1}50%{opacity:.8;transform:translate(var(--tx),var(--ty))}}
+
+/* Mobile */
+@media(max-width:700px){
+  .panel-l,.panel-r{display:none}
+  .mob-bar{display:flex!important}
+  .cell{width:clamp(56px,13.5vw,72px);height:clamp(56px,13.5vw,72px)}
+  #customer-panel{width:calc(100vw - 16px);right:8px;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}
+  .hud{gap:3px;padding:0 4px;padding-top:env(safe-area-inset-top,0px)}
+  .hud-chip{padding:2px 6px 2px 5px;font-size:clamp(12px,3.8vw,16px)}
+  .hud-chip-val{font-size:clamp(13px,4vw,17px)}
+  .hud-btn{padding:3px 6px;font-size:clamp(12px,3.5vw,15px);min-height:32px}
+  .xp-wrap{min-width:40px;height:20px}
+  .xp-lbl{font-size:10px}
+  .farms-wrapper{gap:8px;padding-bottom:4px}
+  .farm-block{padding:8px 6px}
+  .farm-grid{gap:5px}
+  .notif{font-size:clamp(13px,3.5vw,16px);max-width:calc(100vw - 20px)}
+  .quick-popup{width:min(340px,96vw);left:50%!important;transform:translateX(-50%);top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 120px)!important;max-height:55vh}
+  .s-grid{grid-template-columns:repeat(3,1fr);gap:5px}
+  .s-card{padding:7px 4px}
+  .s-emoji{font-size:22px}
+  .s-name{font-size:12px}
+  .s-info{font-size:10px}
+  .mkt-grid{grid-template-columns:repeat(2,1fr);max-height:52vh}
+  .mkt-tab{font-size:12px;padding:5px 3px;min-width:auto}
+  .popup{width:min(98vw,500px);padding:14px 12px}
+  .popup-wide{width:min(98vw,640px)}
+  .quest-popup{width:min(98vw,520px);padding:14px 12px;max-height:90vh}
+  .cust-card{padding:8px}
+  .cust-btns button{font-size:16px;padding:8px 4px;min-height:40px}
+  .btn-ok,.btn-no{touch-action:manipulation}
+  .menu-btn{font-size:clamp(17px,5vw,24px);padding:12px 20px}
+  .title-main{font-size:clamp(22px,6vw,42px)}
+  .qty-btn{width:34px;height:34px;font-size:22px}
+  .qty-buy-btn{font-size:16px;padding:8px 10px;min-height:40px}
+}
+/* Very small phones */
+@media(max-width:380px){
+  .cell{width:clamp(50px,12.5vw,60px);height:clamp(50px,12.5vw,60px)}
+  .hud-chip:nth-child(4),.hud-chip:nth-child(5){display:none}
+  .mob-bar{gap:3px;padding:5px 4px}
+  .mob-btn{font-size:15px;padding:5px 8px}
+}
+/* Landscape phone */
+@media(max-height:450px) and (orientation:landscape){
+  .hud{height:40px}
+  .mob-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 4px);padding:3px 8px}
+  #customer-panel{bottom:calc(env(safe-area-inset-bottom,0px) + 54px);flex-direction:row;flex-wrap:wrap;width:auto;right:8px;left:auto;max-width:50vw}
+  .cust-card{min-width:180px;max-width:200px}
+  .quick-popup{bottom:calc(env(safe-area-inset-bottom,0px) + 56px)!important;max-height:65vh}
+  .panel-c{padding:5px}
+  .farms-wrapper{gap:6px}
+}
+.mob-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(20,8,0,.98);border-top:2px solid #5c3a1e;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px)) 8px;gap:5px;z-index:51;justify-content:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mob-bar::-webkit-scrollbar{display:none}
+.mob-btn{font-family:'VT323',monospace;font-size:17px;padding:8px 14px;background:linear-gradient(180deg,#3a2010,#2a1508);border:2px solid #5c3a1e;border-radius:6px;color:var(--w5);cursor:pointer;flex-shrink:0;min-height:42px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mob-btn.active{background:linear-gradient(180deg,#00873a,#004d20);border-color:#2ec95e;color:#e8fef0}
+</style>
+</head>
+<body>
+
+<!-- ====== INTRO SCREEN ====== -->
+<div id="intro-screen" class="screen active">
+  <div class="star-field" id="star-field"></div>
+  <div class="intro-sun"></div>
+  <div class="intro-moon"></div>
+  <div id="firefly-box"></div>
+  <div class="hill-back"></div>
+  <div class="hill-mid"></div>
+  <div class="hill-mid2"></div>
+  <div class="ground-base"></div>
+  <div class="scene-flowers" id="scene-flowers"></div>
+  <div class="intro-scene">
+    <div class="px-tree" style="animation-delay:0s"><div class="px-tree-crown"></div><div class="px-tree-trunk"></div></div>
+    <div class="px-tractor"><div class="px-tractor-cabin"></div><div class="px-tractor-body"></div><div class="px-tractor-wheels"><div class="px-wheel pw-big"></div><div class="px-wheel pw-sm"></div></div></div>
+    <div class="px-silo"><div class="px-silo-dome"></div><div class="px-silo-body"></div></div>
+    <div class="px-barn"><div class="px-barn-roof"></div><div class="px-barn-body"><div class="px-barn-win" style="left:10px"></div><div class="px-barn-win" style="right:10px"></div><div class="px-barn-door"></div></div></div>
+    <div class="px-mill"><div class="px-mill-top"><div class="px-mill-hub"></div><div class="px-mill-blades"><div class="px-mill-blade" style="transform:rotate(0deg) translateY(-100%)"></div><div class="px-mill-blade" style="transform:rotate(90deg) translateY(-100%)"></div><div class="px-mill-blade" style="transform:rotate(180deg) translateY(-100%)"></div><div class="px-mill-blade" style="transform:rotate(270deg) translateY(-100%)"></div></div></div><div class="px-mill-base"></div></div>
+    <div class="px-house"><div class="px-house-roof"></div><div class="px-house-body"><div class="px-house-win" style="left:8px"></div><div class="px-house-win" style="right:8px"></div><div class="px-house-door"></div></div></div>
+    <div class="px-tree" style="animation-delay:-2s"><div class="px-tree-crown"></div><div class="px-tree-trunk"></div></div>
+  </div>
+  <div class="intro-content">
+    <div class="title-frame">
+      <div class="title-top">✦ Hoş Geldin ✦</div>
+      <div class="title-main">MELİNDA'NIN ÇİFTLİĞİ</div>
+      <div class="title-sub">🌷 Ek · Büyüt · Sat · Sevinç 🌷</div>
+    </div>
+    <div class="menu-btns">
+      <button class="menu-btn btn-play" onclick="startNewGame()">🌱 &nbsp;OYNA</button>
+      <button class="menu-btn btn-continue" id="continue-btn" onclick="continueGame()" style="display:none">▶ &nbsp;DEVAM ET</button>
+      <button class="menu-btn btn-wood" onclick="openPopup('settings-popup')">⚙ &nbsp;AYARLAR</button>
+      <button class="menu-btn btn-wood" onclick="openPopup('about-popup')">🌸 &nbsp;HAKKINDA</button>
+      <button class="menu-btn btn-wood" onclick="toggleFullscreen()" id="fs-menu-btn">⛶ &nbsp;TAM EKRAN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== GAME SCREEN ====== -->
+<div id="game-screen" class="screen">
+  <div id="day-overlay"></div>
+  <div class="hud">
+    <div class="hud-chip" onclick="showNotif('💰 Coinlerin: '+state.coins,'info')"><span>💰</span><span class="hud-chip-val" id="coin-val">150</span></div>
+    <div class="hud-chip" onclick="showNotif('⭐ Seviye '+state.level,'info')"><span>⭐</span><span class="hud-chip-val" id="level-val">1</span></div>
+    <div class="xp-wrap"><div class="xp-fill" id="xp-bar" style="width:0%"></div><div class="xp-lbl" id="xp-lbl">0 XP</div></div>
+    <div class="hud-chip" onclick="showNotif('📅 '+state.day+'. gün','info')"><span>📅</span><span class="hud-chip-val" id="day-val">1</span></div>
+    <div class="hud-chip" onclick="showNotif(getDayPhaseDesc(),'info')"><span id="time-icon">☀️</span></div>
+    <div class="hud-right">
+      <button class="hud-btn" id="quest-hud-btn" onclick="openQuestPopup()" style="background:linear-gradient(180deg,#1a3a10,#0d2208);border-color:#2ec95e;color:#72ff9a;position:relative">📋 Görev<span id="quest-hud-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#e53935;border-radius:50%;width:14px;height:14px;font-size:10px;align-items:center;justify-content:center;color:#fff;border:1px solid #7f0000">!</span></button>
+      <button class="hud-btn mkt" onclick="openMarket()">🏪 Market</button>
+      <button class="hud-btn" id="fs-btn" onclick="toggleFullscreen()" title="Tam Ekran">⛶</button>
+      <button class="hud-btn" onclick="openPopup('settings-popup')">⚙</button>
+      <button class="hud-btn" onclick="saveGame();showNotif('💾 Kaydedildi!','success')">💾</button>
+    </div>
+  </div>
+  <div class="game-main">
+    <div class="panel-l">
+      <div class="p-card">
+        <div class="p-card-title">🛠 Araçlar</div>
+        <button class="tool-btn active" id="tool-seed"    onclick="setTool('seed')">🌱 Tohum</button>
+        <button class="tool-btn"        id="tool-tractor" onclick="setTool('tractor')">🚜 Traktör</button>
+      </div>
+      <div class="p-card">
+        <div class="p-card-title">📊 İstatistik</div>
+        <div class="stat-row"><span>🌾 Hasat</span><span class="stat-val" id="st-harvest">0</span></div>
+        <div class="stat-row"><span>💸 Satış</span><span class="stat-val" id="st-sold">0</span></div>
+        <div class="stat-row"><span>💰 Kazanç</span><span class="stat-val" id="st-earned">0</span></div>
+      </div>
+      <div class="p-card" id="side-quest-card" style="border-color:#2ec95e">
+        <div class="p-card-title" style="color:#72ff9a;border-bottom-color:rgba(46,201,94,.4)">📋 Görevler</div>
+        <div id="side-quest-list"></div>
+        <button onclick="openQuestPopup()" style="font-family:'VT323',monospace;font-size:13px;width:100%;padding:4px;margin-top:5px;background:linear-gradient(180deg,#1a3a10,#0d2208);border:1.5px solid #2ec95e;border-radius:4px;color:#72ff9a;cursor:pointer;letter-spacing:.5px">Tümünü Gör →</button>
+      </div>
+    </div>
+    <div class="panel-c">
+      <div class="farms-wrapper" id="farms-container"></div>
+      <!-- Mobile quest strip — only visible on mobile -->
+      <div id="mob-quest-strip" style="display:none">
+        <div class="mob-quest-strip-title">📋 Görevler <button onclick="openQuestPopup()" style="font-family:'VT323',monospace;font-size:13px;padding:1px 8px;background:linear-gradient(180deg,#1a3a10,#0d2208);border:1.5px solid #2ec95e;border-radius:4px;color:#72ff9a;cursor:pointer;margin-left:6px">Tümünü Gör →</button></div>
+        <div id="mob-sq-list"></div>
+      </div>
+    </div>
+    <div class="panel-r">
+      <div class="p-card" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div class="p-card-title">🎒 Envanter</div>
+        <div id="inv-list" style="overflow-y:auto;flex:1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile bar -->
+<div class="mob-bar" id="mob-bar">
+  <button class="mob-btn active" id="mob-seed"    onclick="setTool('seed')">🌱 Tohum</button>
+  <button class="mob-btn"        id="mob-tractor" onclick="setTool('tractor')">🚜 Traktör</button>
+  <button class="mob-btn" onclick="openMarket()">🏪 Market</button>
+  <button class="mob-btn" onclick="openPopup('inv-mob-popup')">🎒</button>
+  <button class="mob-btn mob-btn-quest" onclick="openQuestPopup()" id="mob-quest-btn" style="position:relative">📋<span class="quest-badge" id="mob-quest-badge" style="display:none">!</span></button>
+  <button class="mob-btn" onclick="saveGame();showNotif('💾 Kaydedildi!','success')" style="margin-left:auto">💾</button>
+  <button class="mob-btn" onclick="openPopup('settings-popup')">⚙</button>
+  <button class="mob-btn" onclick="toggleFullscreen()">⛶</button>
+</div>
+
+<!-- Quick cell popup (seed/fert) -->
+<div id="quick-popup" class="quick-popup" style="display:none">
+  <div class="qp-close" onclick="closeQuickPopup()">✕</div>
+  <div class="quick-popup-title" id="qp-title">🌱 Tohum Seç</div>
+  <div class="s-grid" id="qp-grid"></div>
+</div>
+
+<!-- Market popup -->
+<div class="popup-overlay" id="market-popup">
+  <div class="popup popup-wide">
+    <button class="popup-x" onclick="closePopup('market-popup')">✕</button>
+    <div class="popup-title">🏪 Market</div>
+    <div class="mkt-tabs">
+      <button class="mkt-tab active" onclick="showMktTab(0)">🌱 Tohumlar</button>
+      <button class="mkt-tab" onclick="showMktTab(1)">⚗ Gübreler</button>
+      <button class="mkt-tab" onclick="showMktTab(2)">🚜 Traktörler</button>
+      <button class="mkt-tab" onclick="showMktTab(3)">🏡 Tarla</button>
+    </div>
+    <div id="mkt-content"></div>
+  </div>
+</div>
+
+<!-- Settings popup -->
+<div class="popup-overlay" id="settings-popup">
+  <div class="popup">
+    <button class="popup-x" onclick="closePopup('settings-popup')">✕</button>
+    <div class="popup-title">⚙ Ayarlar</div>
+    <div class="sett-row"><span>Otomatik Kayıt</span><button class="toggle-btn on" id="auto-save-toggle" onclick="toggleAutoSave()">AÇIK</button></div>
+    <div class="sett-row"><span>Gece/Gündüz Döngüsü</span><button class="toggle-btn on" id="night-cycle-toggle" onclick="toggleNightCycle()">AÇIK</button></div>
+    <div class="sett-btns">
+      <button class="sett-btn save" onclick="saveGame();showNotif('💾 Kaydedildi!','success');closePopup('settings-popup')">💾 Kaydet</button>
+      <button class="sett-btn quit" onclick="confirmQuit()">🚪 Ana Menüye Çık</button>
+      <button class="sett-btn reset" onclick="confirmReset()">🗑 Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<!-- In-game confirm popup -->
+<div class="popup-overlay" id="confirm-popup">
+  <div class="popup" style="max-width:340px;text-align:center">
+    <div class="popup-title" id="confirm-title">Emin misin?</div>
+    <div id="confirm-msg" style="font-size:16px;color:var(--w5);margin-bottom:18px;line-height:1.4"></div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="sett-btn quit" id="confirm-yes-btn" style="flex:1">✓ Evet</button>
+      <button class="sett-btn save" onclick="closePopup('confirm-popup')" style="flex:1">✕ Hayır</button>
+    </div>
+  </div>
+</div>
+
+<!-- About popup -->
+<div class="popup-overlay" id="about-popup">
+  <div class="popup">
+    <button class="popup-x" onclick="closePopup('about-popup')">✕</button>
+    <div class="popup-title">🌸 Hakkında</div>
+    <div class="about-lines">
+      <p>🌻 <b>Melinda'nın Çiftliği</b></p>
+      <p>🌱 Boş tarlaya tıkla → tohum seç</p>
+      <p>⚗ Büyüyen bitkiye tıkla → gübre uygula</p>
+      <p>🌾 Hazır çiçeğe tıkla → otomatik hasat</p>
+      <p>🚜 Traktör: tüm hazır çiçekleri toplar</p>
+      <p>👥 Müşterilere çiçek sat → XP kazan</p>
+      <p>⭐ Seviye atla → yeni çiçek & tarla aç</p>
+      <p>🌙 Gece büyüme %10 yavaşlar</p>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile inventory popup -->
+<div class="popup-overlay" id="inv-mob-popup">
+  <div class="popup">
+    <button class="popup-x" onclick="closePopup('inv-mob-popup')">✕</button>
+    <div class="popup-title">🎒 Envanter</div>
+    <div id="inv-mob-list"></div>
+  </div>
+</div>
+
+<!-- Customer, notifs, level flash -->
+<div id="customer-panel"></div>
+
+<!-- Quest popup -->
+<div class="quest-popup-overlay" id="quest-popup-overlay" onclick="if(event.target===this)closeQuestPopup()">
+  <div class="quest-popup">
+    <button class="popup-x" onclick="closeQuestPopup()">✕</button>
+    <div class="quest-popup-title">📋 Görevler</div>
+    <div id="quest-popup-content"></div>
+  </div>
+</div>
+<div id="notif-box"></div>
+<div id="level-flash" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:500;align-items:center;justify-content:center">
+  <div class="lf-bg"></div>
+  <div class="lf-text" id="lf-text">⭐ SEVİYE 2! ⭐</div>
+</div>
+<div id="butterfly-box"></div>
+
+<script>
+// =====================================================================
+// DATA — balanced economy
+// =====================================================================
+const FLOWERS = [
+  {id:'papatya',  name:'Papatya',      emoji:'🌼', seedCost:8,   growTime:18,  sellPrice:18,  level:1},
+  {id:'kaktus',   name:'Kaktüs',       emoji:'🌵', seedCost:14,  growTime:28,  sellPrice:35,  level:1},
+  {id:'gul',      name:'Gül',          emoji:'🌹', seedCost:22,  growTime:42,  sellPrice:62,  level:2},
+  {id:'aycicegi', name:'Ayçiçeği',     emoji:'🌻', seedCost:36,  growTime:58,  sellPrice:105, level:3},
+  {id:'lale',     name:'Lale',         emoji:'🌷', seedCost:55,  growTime:75,  sellPrice:165, level:4},
+  {id:'zambak',   name:'Zambak',       emoji:'🌾', seedCost:80,  growTime:95,  sellPrice:250, level:5},
+  {id:'kiraz',    name:'Kiraz Çiçeği', emoji:'🌸', seedCost:115, growTime:118, sellPrice:370, level:6},
+  {id:'hibiskus', name:'Hibiskus',     emoji:'🌺', seedCost:165, growTime:145, sellPrice:540, level:8},
+  {id:'lotus',    name:'Lotus',        emoji:'🪷', seedCost:230, growTime:180, sellPrice:780, level:10},
+  {id:'buket',    name:'Buket',        emoji:'💐', seedCost:320, growTime:220, sellPrice:1100,level:12},
+];
+
+// Unlock fertilizers gradually
+const FERTILIZERS = [
+  {id:1, name:'Hafif Gübre', emoji:'🌿',  cost:20,  boost:0.30, level:2},
+  {id:2, name:'Orta Gübre',  emoji:'⚗️', cost:50,  boost:0.60, level:5},
+  {id:3, name:'Güçlü Gübre', emoji:'🔥',  cost:90,  boost:1.00, level:9},
+];
+
+const TRACTORS = [
+  {id:1, name:'El Traktörü',      level:1,  cost:0,     color:'#e67e22', rangeDesc:'1 tarlada otomatik hasat'},
+  {id:2, name:'Mini Traktör',     level:4,  cost:800,   color:'#3498db', rangeDesc:'2 tarlada aynı anda'},
+  {id:3, name:'Standart Traktör', level:8,  cost:2500,  color:'#27ae60', rangeDesc:'3 tarlada aynı anda'},
+  {id:4, name:'Süper Traktör',    level:13, cost:6000,  color:'#9b59b6', rangeDesc:'5 tarlada aynı anda'},
+  {id:5, name:'Mega Traktör',     level:18, cost:15000, color:'#e74c3c', rangeDesc:'Tüm tarlaları otomatik hasat'},
+];
+
+const ANIMALS = [
+  {id:'kopek',  name:'Köpek',  emoji:'🐕', level:1,  cost:400},
+  {id:'tavuk',  name:'Tavuk',  emoji:'🐔', level:3,  cost:250},
+  {id:'horoz',  name:'Horoz',  emoji:'🐓', level:3,  cost:300},
+  {id:'inek',   name:'İnek',   emoji:'🐄', level:5,  cost:900},
+  {id:'koyun',  name:'Koyun',  emoji:'🐑', level:5,  cost:700},
+  {id:'keci',   name:'Keçi',   emoji:'🐐', level:7,  cost:650},
+  {id:'kaz',    name:'Kaz',    emoji:'🪿', level:7,  cost:500},
+  {id:'domuz',  name:'Domuz',  emoji:'🐖', level:10, cost:1200},
+  {id:'tavsan', name:'Tavşan', emoji:'🐇', level:10, cost:600},
+];
+
+// Customers with matching gender names + pixel art palette
+// format: [name, gender('m'|'f'), palette [skin,hair,shirt,pants]]
+const CUSTOMERS = [
+  ['Fatma Teyze','f',['#f4c28a','#3b1a05','#e91e63','#5c3a1e']],
+  ['Ahmet Amca', 'm',['#d4956a','#1a0a00','#2196f3','#37474f']],
+  ['Ayşe Abla',  'f',['#f9d5a7','#8b4513','#ff5722','#4a148c']],
+  ['Mehmet Bey', 'm',['#c8814a','#2a1a0a','#4caf50','#1a237e']],
+  ['Zeynep Hanım','f',['#ffe0c0','#4a2010','#9c27b0','#33691e']],
+  ['Hasan Dayı', 'm',['#d08848','#1a0a00','#009688','#3e2723']],
+  ['Emine Teyze','f',['#f5c5a0','#5c2d0a','#f44336','#880e4f']],
+  ['Ali Bey',    'm',['#c07040','#0a0500','#3f51b5','#263238']],
+  ['Hatice Abla','f',['#fad0a8','#6b3a10','#ff9800','#4e342e']],
+  ['Mustafa Amca','m',['#b87040','#1a0800','#607d8b','#212121']],
+  ['Sevgi Teyze','f',['#ffe8c8','#3a1a00','#e91e63','#1b5e20']],
+  ['Osman Bey',  'm',['#c88050','#2a1800','#0288d1','#4a148c']],
+  ['Meryem Abla','f',['#f8d0a8','#7a3a10','#8bc34a','#5d4037']],
+  ['İbrahim Amca','m',['#d09060','#1a0800','#ff5722','#1a237e']],
+  ['Hülya Hanım','f',['#f0c090','#5a2a00','#ab47bc','#2e7d32']],
+];
+
+// =====================================================================
+// STATE
+// =====================================================================
+const mkCell = () => ({state:'empty',flower:null,progress:0,fertilizer:0});
+const mkFarm = id => ({id, name:`Tarla ${id+1}`, cells:[mkCell()], autoHarvest:false});
+
+let state = {};
+let selectedTool = 'seed';
+let pendingFarm = null, pendingCell = null;
+let currentMktTab = 0;
+let customers = [];
+let timeElapsed = 0;
+let quickPopupOpen = false;
+
+const rand = (a,b) => a + Math.random()*(b-a);
+const isMobile = () => window.innerWidth <= 700;
+
+// Get mob bar height for dynamic padding
+function getMobBarHeight() {
+  const bar = document.getElementById('mob-bar');
+  if (!bar || bar.style.display === 'none') return 0;
+  return bar.offsetHeight || 60;
+}
+
+// Update game-main bottom padding on mobile
+function updateMobileLayout() {
+  const gm = document.querySelector('.game-main');
+  if (!gm) return;
+  if (isMobile()) {
+    const mh = getMobBarHeight();
+    gm.style.paddingBottom = mh + 'px';
+  } else {
+    gm.style.paddingBottom = '';
+  }
+}
+
+// XP needed per level — tuned so first few levels feel fast, then slow down
+function xpNeeded(lvl) {
+  // Roughly: Lv1→80, Lv2→140, Lv3→220... grows by ~60% each level
+  return Math.floor(80 * Math.pow(1.45, lvl - 1));
+}
+// XP per sale: based on flower tier and amount
+function saleXP(flowerIdx, amount) {
+  // tier 1 flower = 8 XP each, tier 10 = 80 XP each, scales exponentially
+  return Math.floor(8 * Math.pow(1.18, flowerIdx) * amount);
+}
+
+// Farm unlock levels and costs - farm 1 is free, rest locked by level
+const FARM_UNLOCKS = [
+  {level:1,  cost:0},     // Tarla 1 - başlangıç
+  {level:3,  cost:300},   // Tarla 2
+  {level:5,  cost:700},   // Tarla 3
+  {level:8,  cost:1500},  // Tarla 4
+  {level:12, cost:3500},  // Tarla 5
+  {level:17, cost:8000},  // Tarla 6
+];
+
+function maxFarmsForLevel(lvl) {
+  let n = 0;
+  for(const f of FARM_UNLOCKS) { if(lvl >= f.level) n++; }
+  return Math.min(n, 6);
+}
+function farmCost(n) { return FARM_UNLOCKS[n]?.cost || 9999; }
+
+// =====================================================================
+// INIT
+// =====================================================================
+window.onload = () => {
+  buildStars(); buildFireflies(); buildSceneFlowers(); buildButterflies();
+  if (localStorage.getItem('melindaSave'))
+    document.getElementById('continue-btn').style.display = '';
+  const checkMob = () => {
+    const mobBar = document.getElementById('mob-bar');
+    const show = isMobile();
+    if(mobBar) mobBar.style.display = show ? 'flex' : 'none';
+    updateMobileLayout();
+  };
+  checkMob();
+  window.addEventListener('resize', checkMob);
+  // Close quick popup on outside click
+  document.addEventListener('click', e => {
+    const qp = document.getElementById('quick-popup');
+    if (quickPopupOpen && !qp.contains(e.target) && !e.target.closest('.cell')) closeQuickPopup();
+  });
+  // Prevent scroll bounce on iOS
+  document.body.addEventListener('touchmove', e => {
+    if (!e.target.closest('.panel-c, .farms-wrapper, .mkt-grid, .quest-popup, .popup, .mob-bar, .quick-popup, .inv-list')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+};
+
+function buildStars() {
+  const sf = document.getElementById('star-field');
+  for (let i=0;i<60;i++){
+    const d=document.createElement('div'); d.className='star-dot';
+    const sz=rand(1.5,3.5);
+    d.style.cssText=`left:${rand(0,100)}%;top:${rand(0,100)}%;width:${sz}px;height:${sz}px;--dur:${rand(1.5,3.5)}s;--delay:${rand(0,4)}s`;
+    sf.appendChild(d);
+  }
+}
+function buildFireflies() {
+  const box=document.getElementById('firefly-box');
+  for(let i=0;i<10;i++){
+    const f=document.createElement('div'); f.className='firefly';
+    f.style.cssText=`left:${rand(5,80)}%;top:${rand(40,85)}%;--t:${rand(3,7)}s;--d:${rand(0,6)}s;--tx:${rand(-60,60)}px;--ty:${rand(-40,40)}px`;
+    box.appendChild(f);
+  }
+}
+function buildSceneFlowers() {
+  const c=document.getElementById('scene-flowers');
+  ['🌼','🌷','🌸','🌻','🌹'].forEach((fl,i)=>{
+    for(let j=0;j<3;j++){
+      const d=document.createElement('div'); d.className='scene-flower';
+      d.textContent=fl; d.style.cssText=`left:${rand(3,95)}%;font-size:${rand(14,22)}px;--sw:${rand(2.5,4.5)}s;--d:${rand(0,4)}s`;
+      c.appendChild(d);
+    }
+  });
+}
+function buildButterflies() {
+  const box=document.getElementById('butterfly-box');
+  ['🦋','🦋','🐝','🦋'].forEach((b,i)=>{
+    const el=document.createElement('div'); el.className='butterfly'; el.textContent=b;
+    el.style.cssText=`left:${rand(10,80)}%;top:${rand(20,70)}%;--bt:${rand(6,12)}s;--bd:${rand(0,8)}s;--bx:${rand(-120,120)}px;--by:${rand(-80,80)}px`;
+    box.appendChild(el);
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // Hide mob-bar and customer panel on intro screen
+  const onIntro = id === 'intro-screen';
+  const mob = document.getElementById('mob-bar');
+  if(mob) mob.style.display = onIntro ? 'none' : (isMobile() ? 'flex' : 'none');
+  const cp = document.getElementById('customer-panel');
+  if(cp) cp.style.display = onIntro ? 'none' : '';
+  setTimeout(updateMobileLayout, 50);
+}
+
+function startNewGame() {
+  state = {
+    coins:120, level:1, xp:0, day:1,
+    farms:[mkFarm(0)],
+    inventory:{'seed_papatya':3},
+    stats:{harvested:0,sold:0,earned:0},
+    tractorLevel:1, isNight:false, dayPhase:'day',
+    autoSave:true, nightCycle:true,
+    questProgress:{},
+  };
+  launchGame();
+}
+function continueGame() {
+  try { state=JSON.parse(localStorage.getItem('melindaSave')); launchGame(); }
+  catch(e){ showNotif('Kayıt yüklenemedi!','error'); }
+}
+function launchGame() {
+  showScreen('game-screen');
+  if(!state.questProgress) state.questProgress = {};
+  renderAll(); startLoops(); updateDayPhase(state.dayPhase||'day');
+  renderQuestPanel(); // updates badge
+}
+
+// =====================================================================
+// RENDER
+// =====================================================================
+function renderAll() { renderHUD(); renderFarms(); renderInventory(); renderSideQuests(); }
+
+function renderHUD() {
+  document.getElementById('coin-val').textContent = state.coins;
+  document.getElementById('level-val').textContent = state.level;
+  document.getElementById('day-val').textContent = state.day;
+  document.getElementById('time-icon').textContent = DAY_PHASES[state.dayPhase||'day']?.timeIcon || '☀️';
+  const needed = xpNeeded(state.level);
+  const questsDone = allQuestsClaimed(state.level);
+  const pct = Math.min(questsDone ? 100 : 99, (state.xp/needed)*100);
+  document.getElementById('xp-bar').style.width = pct+'%';
+  const xpBar = document.getElementById('xp-bar');
+  // If capped waiting for quests: turn bar orange and pulse
+  if(!questsDone && state.xp >= needed - 1) {
+    xpBar.style.background = 'linear-gradient(90deg,#f57f17,#ffca28,#ffe57f)';
+    xpBar.style.animation = 'xpShine 1s linear infinite, xpCapPulse 1.2s ease-in-out infinite';
+  } else {
+    xpBar.style.background = '';
+    xpBar.style.animation = '';
+  }
+  // XP bar label: always show numbers, add lock icon when capped
+  const xpLbl = document.getElementById('xp-lbl');
+  if(!questsDone && state.xp >= needed - 1) {
+    xpLbl.textContent = '🔒 ' + state.xp + ' / ' + needed + ' XP';
+  } else {
+    xpLbl.textContent = state.xp + ' / ' + needed + ' XP';
+  }
+  // Level chip tooltip
+  const lvlChip = document.getElementById('level-val');
+  if(lvlChip) lvlChip.parentElement.title = questsDone ? `Seviye ${state.level}` : 'Görevleri tamamla → level atla';
+  document.getElementById('st-harvest').textContent = state.stats.harvested;
+  document.getElementById('st-sold').textContent = state.stats.sold;
+  document.getElementById('st-earned').textContent = state.stats.earned;
+}
+
+function renderFarms() {
+  const container = document.getElementById('farms-container');
+  container.innerHTML = '';
+
+  state.farms.forEach((farm, fi) => {
+    const block = document.createElement('div');
+    block.className = 'farm-block' + (farm.autoHarvest ? ' auto-harvest' : '');
+    block.innerHTML = `
+      ${farm.autoHarvest
+        ? `<div class="auto-harvest-badge" title="Otomatik hasat aktif — kapatmak için 🚜 ile tıkla">🚜</div>`
+        : (selectedTool==='tractor' ? `<div class="auto-harvest-badge inactive" title="Tıkla: otomatik hasatı aç">+🚜</div>` : '')
+      }
+      <div class="farm-grid" id="fg-${fi}"></div>
+    `;
+    container.appendChild(block);
+    const grid = document.getElementById('fg-'+fi);
+    farm.cells.forEach((cell,ci) => grid.appendChild(buildCellEl(cell,fi,ci)));
+  });
+
+  // Show next farms (up to 6), locked ones show level requirement
+  for(let fi = state.farms.length; fi < 6; fi++) {
+    const unlock = FARM_UNLOCKS[fi];
+    const btn = document.createElement('div');
+    const canUnlock = state.level >= unlock.level && state.farms.length === fi;
+    const isNext = state.farms.length === fi;
+
+    btn.className = 'new-farm-btn' + (canUnlock ? '' : ' locked-farm');
+    if(canUnlock) {
+      btn.innerHTML = `
+        <span class="plus">＋</span>
+        <span style="font-size:13px">Tarla ${fi+1}</span>
+        <span class="nfb-cost">💰${unlock.cost}</span>
+      `;
+      btn.onclick = () => buyFarm();
+    } else {
+      btn.innerHTML = `
+        <span class="plus" style="opacity:.4">🔒</span>
+        <span style="font-size:12px;opacity:.6">Tarla ${fi+1}</span>
+        <span style="font-size:11px;opacity:.5;color:var(--gold3)">Lv${unlock.level}</span>
+        <span style="font-size:11px;opacity:.4">💰${unlock.cost}</span>
+      `;
+      btn.style.cursor='not-allowed';
+    }
+    container.appendChild(btn);
+    // Only show the next 2 locked farms to not clutter the screen
+    if(fi >= state.farms.length + 1) break;
+  }
+}
+
+function buildCellEl(cell, fi, ci) {
+  const div = document.createElement('div');
+  div.className = 'cell '+cell.state;
+  const f = cell.flower ? FLOWERS.find(x=>x.id===cell.flower) : null;
+  const pct = (cell.progress*100).toFixed(1);
+
+  // Soil texture dots
+  let dots='';
+  for(let i=0;i<6;i++) dots+=`<div class="soil-dot" style="left:${(10+Math.random()*80).toFixed(0)}%;top:${(10+Math.random()*75).toFixed(0)}%"></div>`;
+
+  let plantHtml = '';
+  if (f) {
+    plantHtml = buildPixelFlower(f, cell.state, cell.progress);
+  } else {
+    plantHtml = `<div class="cell-hint">+</div>`;
+  }
+
+  div.innerHTML = `
+    ${dots}
+    <div class="cell-plant">${plantHtml}</div>
+    ${cell.fertilizer?`<div class="cell-fert-badge">${FERTILIZERS.find(x=>x.id===cell.fertilizer)?.emoji||'⚡'}</div>`:''}
+    <div class="cell-prog"><div class="cell-prog-fill" style="width:${pct}%"></div></div>
+  `;
+  div.addEventListener('click', e => { e.stopPropagation(); handleCellClick(fi,ci,div); });
+  return div;
+}
+
+// =====================================================================
+// PIXEL FLOWER CSS ART — each flower has a unique color scheme
+// =====================================================================
+const FLOWER_DESIGNS = [
+  // papatya — white daisy, yellow center
+  {petals:8, pColor:'#fffde7', pColor2:'#fff9c4', center:'#ffd600', cSize:10, stemH:18, gc:'#fff176'},
+  // kaktus — green chunky cactus
+  {type:'cactus', bodyColor:'#388e3c', bodyColor2:'#1b5e20', spines:'#fff', gc:'#a5d6a7'},
+  // gul — red rose with layered petals
+  {petals:12, pColor:'#e53935', pColor2:'#b71c1c', center:'#ff8a80', cSize:8, stemH:22, gc:'#ff8a80'},
+  // aycicegi — big sunflower
+  {petals:16, pColor:'#ffd600', pColor2:'#ff8f00', center:'#4e342e', cSize:14, stemH:28, gc:'#ffd600'},
+  // lale — tulip shape
+  {type:'tulip', pColor:'#e91e63', pColor2:'#880e4f', gc:'#f48fb1', stemH:24},
+  // zambak — purple/lavender
+  {petals:6, pColor:'#ce93d8', pColor2:'#7b1fa2', center:'#ffe082', cSize:7, stemH:26, gc:'#ce93d8'},
+  // kiraz — cherry blossom pink
+  {petals:5, pColor:'#f8bbd0', pColor2:'#f48fb1', center:'#ffca28', cSize:6, stemH:20, gc:'#f8bbd0'},
+  // hibiskus — tropical red/orange
+  {petals:5, pColor:'#ff7043', pColor2:'#bf360c', center:'#ffe082', cSize:12, stemH:24, gc:'#ff7043'},
+  // lotus — purple multi-layer
+  {petals:10, pColor:'#b39ddb', pColor2:'#4527a0', center:'#ffee58', cSize:10, stemH:30, gc:'#b39ddb'},
+  // buket — rainbow multi
+  {type:'bouquet', gc:'#ffd54f'},
+];
+
+function buildPixelFlower(f, stage, progress) {
+  const idx = FLOWERS.indexOf(f);
+  const d = FLOWER_DESIGNS[idx] || FLOWER_DESIGNS[0];
+
+  if (stage === 'seed') {
+    return `<div style="position:relative;width:36px;height:36px;display:flex;align-items:flex-end;justify-content:center">
+      <div style="width:6px;height:6px;background:radial-gradient(#a5d6a7,#388e3c);border-radius:50%;margin-bottom:2px;opacity:.75;animation:pfSeedPop .3s ease-out"></div>
+    </div>`;
+  }
+
+  if (d.type === 'cactus') return buildCactus(d, stage);
+  if (d.type === 'tulip')  return buildTulip(d, stage);
+  if (d.type === 'bouquet') return buildBouquet(stage);
+
+  return buildRadialFlower(d, stage, idx);
+}
+
+function buildRadialFlower(d, stage, idx) {
+  const size = stage==='sprout'?22 : stage==='bloom'?30 : 38;
+  const stemH = Math.floor(d.stemH * (stage==='sprout'?.55 : stage==='bloom'?.8 : 1));
+  const leafSize = Math.floor(stemH * .4);
+  const anim = stage==='bloom' ? 'animation:pfBloomSway 2.5s ease-in-out infinite' : stage==='ready' ? 'animation:pfReadyBounce .9s ease-in-out infinite,pfReadyGlow 1.2s ease-in-out infinite;--gc:'+d.gc : '';
+  const nPetals = stage==='sprout' ? Math.min(4, d.petals) : d.petals;
+  const pSize = Math.floor(size*.42);
+
+  let petals = '';
+  for (let i=0; i<nPetals; i++) {
+    const deg = (360/nPetals)*i;
+    const r = Math.floor(size*.38);
+    const px = Math.floor(Math.cos((deg-90)*Math.PI/180)*r);
+    const py = Math.floor(Math.sin((deg-90)*Math.PI/180)*r);
+    petals += `<div style="position:absolute;width:${pSize}px;height:${pSize}px;border-radius:50%;background:radial-gradient(${d.pColor},${d.pColor2});top:50%;left:50%;transform:translate(calc(-50% + ${px}px),calc(-50% + ${py}px));box-shadow:inset -2px -2px 4px rgba(0,0,0,.2)"></div>`;
+  }
+
+  return `<div style="display:flex;flex-direction:column;align-items:center;${anim}">
+    <div style="position:relative;width:${size}px;height:${size}px;${stage==='sprout'?'animation:pfSproutRise .4s ease-out':''}">
+      ${petals}
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:${d.cSize}px;height:${d.cSize}px;background:radial-gradient(${d.center},${d.pColor2});border-radius:50%;z-index:3"></div>
+    </div>
+    ${stage!=='seed'?`<div style="width:3px;height:${stemH}px;background:linear-gradient(180deg,#66bb6a,#388e3c);border-radius:2px;position:relative">
+      ${leafSize>4?`<div style="position:absolute;width:${leafSize}px;height:${Math.floor(leafSize*.6)}px;background:linear-gradient(135deg,#66bb6a,#2e7d32);border-radius:50% 0;top:40%;right:1px;transform:rotate(-25deg)"></div>
+      <div style="position:absolute;width:${leafSize}px;height:${Math.floor(leafSize*.6)}px;background:linear-gradient(135deg,#66bb6a,#2e7d32);border-radius:50% 0;top:60%;left:1px;transform:rotate(25deg) scaleX(-1)"></div>`:''}
+    </div>`:''}
+  </div>`;
+}
+
+function buildCactus(d, stage) {
+  const h = stage==='sprout'?14 : stage==='bloom'?22 : 30;
+  const w = Math.floor(h*.55);
+  const anim = stage==='ready' ? 'animation:pfReadyBounce 1s ease-in-out infinite,pfReadyGlow 1.2s ease-in-out infinite;--gc:#a5d6a7' : stage==='bloom' ? 'animation:pfBloomSway 3s ease-in-out infinite' : '';
+  const armH = Math.floor(h*.4);
+  return `<div style="${anim};display:flex;align-items:flex-end;justify-content:center;height:${h+10}px;position:relative">
+    ${stage!=='seed'?`<div style="position:absolute;left:calc(50% - ${w*.5+4}px);bottom:${Math.floor(armH*.6)}px;width:${Math.floor(w*.55)}px;height:${armH}px;background:linear-gradient(90deg,${d.bodyColor2},${d.bodyColor});border-radius:4px 4px 0 0;border:1px solid ${d.bodyColor2}"></div>
+    <div style="position:absolute;right:calc(50% - ${w*.5+4}px);bottom:${Math.floor(armH*.7)}px;width:${Math.floor(w*.55)}px;height:${Math.floor(armH*.8)}px;background:linear-gradient(90deg,${d.bodyColor},${d.bodyColor2});border-radius:4px 4px 0 0;border:1px solid ${d.bodyColor2}"></div>`:''}
+    <div style="width:${w}px;height:${h}px;background:linear-gradient(90deg,${d.bodyColor2},${d.bodyColor},${d.bodyColor2});border-radius:6px 6px 3px 3px;border:1px solid ${d.bodyColor2};position:relative;z-index:2">
+      <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:1px;height:calc(100% - 8px);background:rgba(255,255,255,.15)"></div>
+      ${stage==='ready'?`<div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:8px">🌸</div>`:''}
+    </div>
+  </div>`;
+}
+
+function buildTulip(d, stage) {
+  const stemH = Math.floor(d.stemH * (stage==='sprout'?.5 : stage==='bloom'?.8 : 1));
+  const headH = stage==='sprout'?10 : stage==='bloom'?16 : 22;
+  const headW = Math.floor(headH*.85);
+  const anim = stage==='bloom' ? 'animation:pfBloomSway 2s ease-in-out infinite' : stage==='ready' ? 'animation:pfReadyBounce .9s ease-in-out infinite,pfReadyGlow 1.2s ease-in-out infinite;--gc:'+d.gc : '';
+  return `<div style="display:flex;flex-direction:column;align-items:center;${anim}">
+    <div style="position:relative;width:${headW+6}px">
+      ${stage!=='seed'?`
+      <div style="position:absolute;left:0;top:${Math.floor(headH*.5)}px;width:${Math.floor(headW*.55)}px;height:${Math.floor(headH*.5)}px;background:radial-gradient(${d.pColor2},${d.pColor});border-radius:50% 0 0 50%;transform:rotate(-20deg)"></div>
+      <div style="position:absolute;right:0;top:${Math.floor(headH*.5)}px;width:${Math.floor(headW*.55)}px;height:${Math.floor(headH*.5)}px;background:radial-gradient(${d.pColor2},${d.pColor});border-radius:0 50% 50% 0;transform:rotate(20deg)"></div>
+      <div style="width:${headW}px;height:${headH}px;background:linear-gradient(180deg,${d.pColor},${d.pColor2});border-radius:50% 50% 30% 30%;margin:0 auto;box-shadow:inset -3px -3px 6px rgba(0,0,0,.2)"></div>
+      `:''}
+    </div>
+    ${stage!=='seed'?`<div style="width:3px;height:${stemH}px;background:linear-gradient(180deg,#66bb6a,#388e3c);border-radius:2px"></div>`:''}
+  </div>`;
+}
+
+function buildBouquet(stage) {
+  const colors=['#ef5350','#ab47bc','#42a5f5','#ffca28','#66bb6a'];
+  const size = stage==='sprout'?18 : stage==='bloom'?28 : 36;
+  const anim = stage==='bloom'?'animation:pfBloomSway 2s ease-in-out infinite':stage==='ready'?'animation:pfReadyBounce .9s ease-in-out infinite,pfReadyGlow 1.2s ease-in-out infinite;--gc:#ffd54f':'';
+  if (stage==='seed') return `<div style="width:8px;height:6px;background:#a5d6a7;border-radius:50%"></div>`;
+  const n = stage==='sprout'?3:colors.length;
+  const fs = Math.floor(size/2.5);
+  let flowers='';
+  const offsets=[[0,-4],[-6,2],[6,2],[-3,6],[3,6]];
+  for(let i=0;i<n;i++){
+    const [ox,oy]=offsets[i]||[0,0];
+    flowers+=`<div style="position:absolute;width:${fs}px;height:${fs}px;background:radial-gradient(${colors[i]},${colors[i]}aa);border-radius:50%;top:calc(50% + ${oy}px);left:calc(50% + ${ox}px);transform:translate(-50%,-50%);border:1px solid rgba(0,0,0,.15)"></div>`;
+  }
+  return `<div style="display:flex;flex-direction:column;align-items:center;${anim}">
+    <div style="position:relative;width:${size}px;height:${size}px">${flowers}</div>
+    <div style="width:3px;height:16px;background:linear-gradient(180deg,#66bb6a,#388e3c);border-radius:2px"></div>
+  </div>`;
+}
+
+function renderInventory() {
+  const list = document.getElementById('inv-list');
+  list.innerHTML='';
+  let any=false;
+  FLOWERS.forEach(f=>{
+    const sc='seed_'+f.id, fc='flower_'+f.id;
+    if((state.inventory[sc]||0)>0){ list.appendChild(mkInvItem(f.emoji,f.name,'Tohum',state.inventory[sc])); any=true; }
+    if((state.inventory[fc]||0)>0){ list.appendChild(mkInvItem(f.emoji,f.name,'Çiçek',state.inventory[fc])); any=true; }
+  });
+  FERTILIZERS.forEach(ft=>{
+    const k='fert_'+ft.id;
+    if((state.inventory[k]||0)>0){ list.appendChild(mkInvItem(ft.emoji,ft.name,'Gübre',state.inventory[k])); any=true; }
+  });
+  if(!any) list.innerHTML='<div style="font-size:13px;color:var(--w3);text-align:center;padding:12px">Envanter boş</div>';
+  // Sync mobile popup if open
+  const mob=document.getElementById('inv-mob-list');
+  if(mob) mob.innerHTML=list.innerHTML;
+}
+function mkInvItem(emoji,name,type,count){
+  const d=document.createElement('div'); d.className='inv-item';
+  d.innerHTML=`<span class="inv-emoji">${emoji}</span><div class="inv-name">${name}<br><span class="inv-sub">${type}</span></div><span class="inv-badge">${count}</span>`;
+  return d;
+}
+
+// =====================================================================
+// CELL INTERACTION — smart click: empty→seed popup, growing→fert popup, ready→harvest
+// =====================================================================
+function handleCellClick(fi, ci, cellEl) {
+  const cell = state.farms[fi].cells[ci];
+
+  if(selectedTool==='tractor'){
+    toggleFarmAutoHarvest(fi);
+    return;
+  }
+
+  if(cell.state==='empty') {
+    pendingFarm=fi; pendingCell=ci;
+    showQuickPopup(cellEl,'seed');
+  } else if(cell.state==='ready') {
+    harvestCell(fi,ci);
+  } else {
+    if(!cell.fertilizer) {
+      pendingFarm=fi; pendingCell=ci;
+      showQuickPopup(cellEl,'fert');
+    } else {
+      showNotif('Zaten gübrelenmiş!','info');
+    }
+  }
+}
+
+// Max farms that can auto-harvest simultaneously based on tractor level
+function maxAutoHarvestFarms() {
+  const limits = [1,2,3,5,99];
+  return limits[state.tractorLevel-1] || 1;
+}
+
+function toggleFarmAutoHarvest(fi) {
+  const farm = state.farms[fi];
+  const wasActive = farm.autoHarvest;
+
+  if(!wasActive) {
+    // Check if we've hit the tractor's simultaneous farm limit
+    const activeCount = state.farms.filter(f=>f.autoHarvest).length;
+    const maxActive = maxAutoHarvestFarms();
+    if(activeCount >= maxActive) {
+      const tr = TRACTORS[state.tractorLevel-1];
+      showNotif(`🚜 ${tr.name} en fazla ${maxActive} tarlayı aynı anda hasat edebilir!`, 'error');
+      return;
+    }
+  }
+
+  farm.autoHarvest = !wasActive;
+
+  if(farm.autoHarvest) {
+    const harvested = autoHarvestFarm(fi);
+    const tr = TRACTORS[state.tractorLevel-1];
+    showNotif(`🚜 ${farm.name} otomatik hasata alındı! (${tr.name})`, 'success');
+    if(harvested > 0) showNotif(`🌾 ${harvested} çiçek hemen hasat edildi!`, 'success');
+  } else {
+    showNotif(`⏹ ${farm.name} otomatik hasat durduruldu.`, 'info');
+  }
+  renderFarms();
+}
+
+// Returns count of harvested cells
+function autoHarvestFarm(fi) {
+  const farm = state.farms[fi];
+  let count = 0;
+  farm.cells.forEach((cell, ci) => {
+    if(cell.state !== 'ready') return;
+    const f = FLOWERS.find(x=>x.id===cell.flower);
+    if(!f) return;
+    state.inventory['flower_'+f.id] = (state.inventory['flower_'+f.id]||0) + 1;
+    state.stats.harvested++;
+    count++;
+    spawnHarvestParticles(fi, ci);
+    cell.state='empty'; cell.flower=null; cell.progress=0; cell.fertilizer=0;
+  });
+  if(count > 0) { renderInventory(); renderHUD(); }
+  return count;
+}
+
+// =====================================================================
+// QUICK POPUP — appears near the clicked cell
+// =====================================================================
+function showQuickPopup(cellEl, mode) {
+  closeQuickPopup();
+  const qp = document.getElementById('quick-popup');
+  const title = document.getElementById('qp-title');
+  const grid = document.getElementById('qp-grid');
+
+  if(mode==='seed') {
+    title.textContent='🌱 Tohum Seç';
+    grid.innerHTML='';
+    FLOWERS.forEach(f=>{
+      const count=state.inventory['seed_'+f.id]||0;
+      const locked=f.level>state.level;
+      const card=document.createElement('div');
+      card.className='s-card'+(locked?' locked':'')+((!locked&&count===0)?' no-stock':'');
+      card.innerHTML=`
+        ${locked?`<span class="s-lock-tag">🔒Lv${f.level}</span>`:''}
+        <div class="s-emoji">${f.emoji}</div>
+        <div class="s-name">${f.name}</div>
+        <div class="s-info">⏱${f.growTime}s · 💰${f.sellPrice}</div>
+        <div class="s-badge">${count} adet</div>
+      `;
+      if(!locked&&count>0) card.onclick=e=>{ e.stopPropagation(); plantSeed(f.id); };
+      grid.appendChild(card);
+    });
+  } else {
+    title.textContent='⚗ Gübre Seç';
+    grid.innerHTML='';
+    FERTILIZERS.forEach(ft=>{
+      const count=state.inventory['fert_'+ft.id]||0;
+      const locked=ft.level>state.level;
+      const card=document.createElement('div');
+      card.className='s-card'+(locked?' locked':'')+((!locked&&count===0)?' no-stock':'');
+      card.innerHTML=`
+        ${locked?`<span class="s-lock-tag">🔒Lv${ft.level}</span>`:''}
+        <div class="s-emoji">${ft.emoji}</div>
+        <div class="s-name">${ft.name}</div>
+        <div class="s-info">+${Math.round(ft.boost*100)}% hız</div>
+        <div class="s-badge">${count} adet</div>
+      `;
+      if(!locked&&count>0) card.onclick=e=>{ e.stopPropagation(); applyFert(ft.id); };
+      grid.appendChild(card);
+    });
+    // Add "skip" option
+    const skip=document.createElement('div');
+    skip.className='s-card'; skip.style.opacity='.6';
+    skip.innerHTML='<div class="s-emoji">🚫</div><div class="s-name">Gübre Yok</div>';
+    skip.onclick=e=>{ e.stopPropagation(); closeQuickPopup(); };
+    grid.appendChild(skip);
+  }
+
+  qp.style.display = 'block';
+
+  // On mobile: center horizontally, anchor above mob-bar
+  if (isMobile()) {
+    const mobH = getMobBarHeight();
+    qp.style.left = '50%';
+    qp.style.transform = 'translateX(-50%)';
+    qp.style.bottom = (mobH + 8) + 'px';
+    qp.style.top = 'auto';
+  } else {
+    qp.style.transform = '';
+    const rect = cellEl.getBoundingClientRect();
+    const qpW = qp.offsetWidth || 320;
+    const qpH = Math.min(qp.scrollHeight, window.innerHeight * 0.7);
+    const margin = 10;
+
+    let top = rect.bottom + 8;
+    if(top + qpH > window.innerHeight - margin) top = rect.top - qpH - 8;
+    if(top < margin + 50) top = margin + 50;
+
+    let left = rect.left + rect.width/2 - qpW/2;
+    if(left + qpW > window.innerWidth - margin) left = window.innerWidth - qpW - margin;
+    if(left < margin) left = margin;
+
+    qp.style.top = top + 'px';
+    qp.style.left = left + 'px';
+    qp.style.bottom = 'auto';
+  }
+  quickPopupOpen=true;
+}
+
+function closeQuickPopup() {
+  const qp = document.getElementById('quick-popup');
+  qp.style.display='none';
+  qp.style.transform='';
+  quickPopupOpen=false;
+}
+
+// =====================================================================
+// PLANT / FERT
+// =====================================================================
+function plantSeed(id) {
+  const k='seed_'+id;
+  if(!(state.inventory[k]||0)){ showNotif('Tohum yok!','error'); return; }
+  state.inventory[k]--;
+  const cell=state.farms[pendingFarm].cells[pendingCell];
+  cell.state='seed'; cell.flower=id; cell.progress=0;
+  closeQuickPopup();
+  const f=FLOWERS.find(x=>x.id===id);
+  showNotif(`🌱 ${f.emoji} ${f.name} ekildi!`,'success');
+  renderFarms(); renderInventory();
+  // Scroll the planted farm into view on mobile
+  if(isMobile()) {
+    setTimeout(()=>{
+      const fc = document.getElementById('farms-container');
+      const fb = fc?.children[pendingFarm];
+      if(fb) fb.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    }, 100);
+  }
+}
+
+function applyFert(id) {
+  const k='fert_'+id;
+  if(!(state.inventory[k]||0)){ showNotif('Gübre yok!','error'); return; }
+  state.inventory[k]--;
+  state.farms[pendingFarm].cells[pendingCell].fertilizer=id;
+  closeQuickPopup();
+  const ft=FERTILIZERS.find(x=>x.id===id);
+  trackQuest('fertilize', null, 1);
+  showNotif(`${ft.emoji} Gübre uygulandı! +${Math.round(ft.boost*100)}% hız`,'success');
+  renderFarms(); renderInventory();
+}
+
+// =====================================================================
+// HARVEST
+// =====================================================================
+function harvestCell(fi,ci) {
+  const cell=state.farms[fi].cells[ci];
+  if(cell.state!=='ready') return;
+  const f=FLOWERS.find(x=>x.id===cell.flower);
+  if(!f) return;
+  state.inventory['flower_'+f.id]=(state.inventory['flower_'+f.id]||0)+1;
+  state.stats.harvested++;
+  trackQuest('harvest', f.id, 1);
+  showNotif(`🌾 ${f.emoji} ${f.name} hasat edildi!`,'success');
+  // Bloom particles on cell
+  spawnHarvestParticles(fi,ci);
+  cell.state='empty'; cell.flower=null; cell.progress=0; cell.fertilizer=0;
+  renderFarms(); renderInventory(); renderHUD();
+}
+
+function spawnHarvestParticles(fi,ci) {
+  // Find the cell DOM element and add floating particles
+  const grid=document.getElementById('fg-'+fi);
+  if(!grid) return;
+  const cellEl=grid.children[ci];
+  if(!cellEl) return;
+  ['✨','🌟','💫','⭐'].forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='bloom-particle';
+    el.textContent=p;
+    el.style.cssText=`top:50%;left:50%;--px:${rand(-30,30)}px;--py:${rand(-40,-10)}px;animation-delay:${i*0.1}s`;
+    cellEl.appendChild(el);
+    setTimeout(()=>el.remove(),1400);
+  });
+}
+
+// =====================================================================
+// TOOLS
+// =====================================================================
+function setTool(t) {
+  selectedTool=t;
+  ['seed','tractor'].forEach(id=>{
+    document.getElementById('tool-'+id)?.classList.toggle('active',id===t);
+    document.getElementById('mob-'+id)?.classList.toggle('active',id===t);
+  });
+  renderFarms();
+}
+
+// =====================================================================
+// MARKET
+// =====================================================================
+function openMarket(){ currentMktTab=0; showMktTab(0); openPopup('market-popup'); }
+
+// Quantity state per item in market
+let qtyState = {};
+
+function showMktTab(tab, resetQty=false) {
+  if(tab !== currentMktTab) resetQty = true;
+  currentMktTab=tab;
+  if(resetQty) qtyState={};
+  document.querySelectorAll('.mkt-tab').forEach((el,i)=>el.classList.toggle('active',i===tab));
+  const c=document.getElementById('mkt-content');
+
+  if(tab===0) renderMktSeeds(c);
+  else if(tab===1) renderMktFerts(c);
+  else if(tab===2) renderMktTractors(c);
+  else renderMktFarm(c);
+}
+
+function renderMktSeeds(c) {
+  let h='<div class="mkt-grid">';
+  FLOWERS.forEach((f,idx)=>{
+    const locked=f.level>state.level;
+    const stock=state.inventory['seed_'+f.id]||0;
+    const qid='qty_seed_'+f.id;
+    if(!qtyState[qid]) qtyState[qid]=1;
+    // Max affordable
+    const maxAfford=state.coins>0?Math.floor(state.coins/f.seedCost):0;
+    const maxBuy=Math.max(0,Math.min(99,maxAfford));
+    h+=`<div class="mkt-card ${locked?'locked':''}">
+      ${locked?`<div class="mkt-lock-badge">🔒Lv${f.level}</div>`:''}
+      <div class="mkt-emoji">${f.emoji}</div>
+      <div class="mkt-name">${f.name}</div>
+      <div class="mkt-info">⏱${f.growTime}s &nbsp;💰${f.sellPrice}</div>
+      <div class="mkt-info">Sahip: ${stock}</div>
+      ${locked?'':buildQtyPicker(qid,f.seedCost,maxBuy,'buySeed("'+f.id+'")')}
+    </div>`;
+  });
+  h+='</div>';
+  c.innerHTML=h;
+}
+
+function renderMktFerts(c) {
+  let h='<div class="mkt-grid">';
+  FERTILIZERS.forEach(ft=>{
+    const locked=ft.level>state.level;
+    const stock=state.inventory['fert_'+ft.id]||0;
+    const qid='qty_fert_'+ft.id;
+    if(!qtyState[qid]) qtyState[qid]=1;
+    const maxAfford=state.coins>0?Math.floor(state.coins/ft.cost):0;
+    const maxBuy=Math.max(0,Math.min(99,maxAfford));
+    h+=`<div class="mkt-card ${locked?'locked':''}">
+      ${locked?`<div class="mkt-lock-badge">🔒Lv${ft.level}</div>`:''}
+      <div class="mkt-emoji">${ft.emoji}</div>
+      <div class="mkt-name">${ft.name}</div>
+      <div class="mkt-info">+${Math.round(ft.boost*100)}% hız</div>
+      <div class="mkt-info">Sahip: ${stock}</div>
+      ${locked?'':buildQtyPicker(qid,ft.cost,maxBuy,'buyFert('+ft.id+')')}
+    </div>`;
+  });
+  h+='</div>';
+  c.innerHTML=h;
+}
+
+function renderMktTractors(c) {
+  let h='<div class="mkt-grid">';
+  TRACTORS.forEach(tr=>{
+    const locked=tr.level>state.level;
+    const owned=state.tractorLevel>=tr.id;
+    const active=state.tractorLevel===tr.id;
+    h+=`<div class="mkt-card ${locked?'locked':''}">
+      ${locked?`<div class="mkt-lock-badge">🔒Lv${tr.level}</div>`:''}
+      <div class="mkt-emoji">🚜</div>
+      <div class="mkt-name" style="color:${tr.color}">${tr.name}</div>
+      <div class="mkt-info">${tr.rangeDesc}</div>
+      ${owned
+        ?`<div class="mkt-owned">${active?'✓ Aktif Traktör':'✓ Sahipsin'}</div>`
+        :`<button class="qty-buy-btn" ${locked?'disabled':''} onclick="buyTractor(${tr.id})">💰${tr.cost} Satın Al</button>`}
+    </div>`;
+  });
+  h+='</div>';
+  c.innerHTML=h;
+}
+
+function renderMktFarm(c) {
+  let h = '<div class="mkt-grid">';
+  FARM_UNLOCKS.forEach((unlock, fi) => {
+    const owned = fi < state.farms.length;
+    const locked = state.level < unlock.level;
+    const isNext = fi === state.farms.length;
+    const canBuy = isNext && !locked && state.coins >= unlock.cost;
+
+    h += `<div class="mkt-card ${locked && !owned ? 'locked' : ''}">
+      ${locked && !owned ? `<div class="mkt-lock-badge">🔒Lv${unlock.level}</div>` : ''}
+      <div class="mkt-emoji">🏡</div>
+      <div class="mkt-name">Tarla ${fi+1}</div>
+      <div class="mkt-info">Açılış: Lv${unlock.level}</div>
+      <div class="mkt-info">Fiyat: ${unlock.cost === 0 ? 'Ücretsiz' : '💰'+unlock.cost}</div>
+      ${owned
+        ? `<div class="mkt-owned">✓ Sahipsin</div>`
+        : isNext && !locked
+          ? `<button class="qty-buy-btn" ${!canBuy?'disabled':''} onclick='buyFarm()'>💰${unlock.cost} Satın Al</button>`
+          : locked
+            ? `<div style="font-size:12px;color:var(--w3);margin-top:6px">Lv${unlock.level} gerekiyor</div>`
+            : `<div style="font-size:12px;color:var(--w3);margin-top:6px">Önce önceki tarlayı al</div>`
+      }
+    </div>`;
+  });
+  h += '</div>';
+  c.innerHTML = h;
+}
+
+function buildQtyPicker(qid, unitCost, maxBuy, buyFn) {
+  const qty = qtyState[qid]||1;
+  const total = unitCost * qty;
+  const canAfford = state.coins >= total;
+  // Use single quotes inside onclick attrs to avoid HTML double-quote collision
+  return `
+    <div class="qty-picker">
+      <button class="qty-btn" onclick='adjustQty("${qid}",${unitCost},-1)'>−</button>
+      <span class="qty-val" id="${qid}">${qty}</span>
+      <button class="qty-btn" onclick='adjustQty("${qid}",${unitCost},1)'>+</button>
+      <button class="qty-btn" onclick='adjustQty("${qid}",${unitCost},${Math.max(1,maxBuy)})' title="Max">MAX</button>
+    </div>
+    <div class="qty-total">Toplam: 💰${total}</div>
+    <button class="qty-buy-btn" ${(!canAfford||maxBuy===0)?'disabled':''} onclick='${buyFn}'>Satın Al</button>
+  `;
+}
+
+function adjustQty(qid, unitCost, delta) {
+  if(!qtyState[qid]) qtyState[qid]=1;
+  const maxAfford=state.coins>0?Math.floor(state.coins/unitCost):0;
+  const newVal = Math.max(1, Math.min(99, Math.min(Math.max(1,maxAfford), qtyState[qid]+delta)));
+  qtyState[qid] = newVal;
+  showMktTab(currentMktTab, false);
+}
+
+function buySeed(id) {
+  const f=FLOWERS.find(x=>x.id===id);
+  const qid='qty_seed_'+id;
+  const qty=qtyState[qid]||1;
+  const total=f.seedCost*qty;
+  if(state.coins<total){ showNotif('Yetersiz coin!','error'); return; }
+  state.coins-=total;
+  state.inventory['seed_'+f.id]=(state.inventory['seed_'+f.id]||0)+qty;
+  qtyState[qid]=1; // reset only this item's qty after purchase
+  showNotif(`🌱 ${qty}x ${f.name} tohumu alındı!`,'success');
+  showCoinSparkle('−'+total);
+  renderHUD(); renderInventory(); showMktTab(currentMktTab, false);
+}
+
+function buyFert(id) {
+  const ft=FERTILIZERS.find(x=>x.id===id);
+  const qid='qty_fert_'+id;
+  const qty=qtyState[qid]||1;
+  const total=ft.cost*qty;
+  if(state.coins<total){ showNotif('Yetersiz coin!','error'); return; }
+  state.coins-=total;
+  state.inventory['fert_'+ft.id]=(state.inventory['fert_'+ft.id]||0)+qty;
+  qtyState[qid]=1;
+  showNotif(`${ft.emoji} ${qty}x ${ft.name} alındı!`,'success');
+  renderHUD(); renderInventory(); showMktTab(currentMktTab, false);
+}
+
+function buyTractor(id) {
+  const tr=TRACTORS.find(x=>x.id===id);
+  if(state.coins<tr.cost){ showNotif('Yetersiz coin!','error'); return; }
+  state.coins-=tr.cost;
+  state.tractorLevel=id;
+  trackQuest('tractor', null, id);
+  showNotif(`🚜 ${tr.name} satın alındı!`,'success');
+  renderHUD(); showMktTab(currentMktTab, false);
+}
+
+function buyFarm() {
+  const fi = state.farms.length;
+  if(fi >= 6){ showNotif('Maximum 6 tarla alınabilir!','error'); return; }
+  const unlock = FARM_UNLOCKS[fi];
+  if(state.level < unlock.level){ showNotif(`Tarla ${fi+1} için Lv${unlock.level} gerekiyor!`,'error'); return; }
+  if(state.coins < unlock.cost){ showNotif('Yetersiz coin!','error'); return; }
+  state.coins -= unlock.cost;
+  state.farms.push(mkFarm(fi));
+  trackQuest('farm', null, state.farms.length);
+  showNotif(`🏡 Tarla ${fi+1} satın alındı!`,'success');
+  showCoinSparkle('-'+unlock.cost);
+  renderHUD(); renderFarms(); showMktTab(currentMktTab, false);
+}
+
+// =====================================================================
+// XP & LEVELS
+// =====================================================================
+// Returns true if all quests for the current level are claimed
+function allQuestsClaimed(lvl) {
+  if(!state.questProgress) return true;
+  const levelQuests = LEVEL_QUESTS.filter(q => q.level === lvl);
+  if(!levelQuests.length) return true; // no quests for this level → free to level up
+  return levelQuests.every(q => !!state.questProgress[questKey(q)+'_claimed']);
+}
+
+function addXP(amount) {
+  state.xp += amount;
+  const needed = xpNeeded(state.level);
+  const questsDone = allQuestsClaimed(state.level);
+
+  if(state.xp >= needed) {
+    if(questsDone) {
+      // Full level-up
+      state.xp -= needed;
+      state.level++;
+      showLevelUp();
+      showNotif(`⭐ Seviye ${state.level}! Yeni içerikler açıldı!`, 'success');
+      renderFarms();
+      renderQuestPanel();
+    } else {
+      // Cap XP at needed-1 so bar stays at ~99% until quests done
+      state.xp = needed - 1;
+      // Show hint once (throttled)
+      if(!state._xpCapHintShown) {
+        state._xpCapHintShown = true;
+        showNotif('📋 Seviye atlamak için önce görevleri tamamla!', 'info');
+        setTimeout(() => { state._xpCapHintShown = false; }, 8000);
+      }
+    }
+  }
+  renderHUD();
+}
+
+function showLevelUp() {
+  const el = document.getElementById('level-flash');
+  document.getElementById('lf-text').textContent = `⭐ SEVİYE ${state.level}! ⭐`;
+  el.style.display = 'flex';
+  setTimeout(() => el.style.display = 'none', 2100);
+}
+
+// =====================================================================
+// PIXEL ART CUSTOMER AVATAR — drawn on canvas
+// =====================================================================
+function drawCustomerAvatar(canvas, gender, palette) {
+  const s=2; // scale factor, canvas is 16x24 logical
+  canvas.width=32; canvas.height=48;
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  const [skin,hair,shirt,pants]=palette;
+
+  const px=(x,y,c)=>{ ctx.fillStyle=c; ctx.fillRect(x*s,y*s,s,s); };
+
+  // Head
+  for(let x=2;x<=5;x++) for(let y=0;y<=3;y++) px(x,y,skin);
+  // Hair
+  if(gender==='f'){
+    for(let x=1;x<=6;x++) px(x,0,hair);
+    px(1,1,hair); px(6,1,hair);
+    px(1,2,hair);
+  } else {
+    for(let x=2;x<=5;x++) px(x,0,hair);
+    px(2,1,hair); px(5,1,hair);
+  }
+  // Eyes
+  px(3,1,'#1a1a1a'); px(4,1,'#1a1a1a');
+  // Mouth
+  px(3,3,'#c44040'); px(4,3,'#c44040');
+  // Neck
+  px(3,4,skin); px(4,4,skin);
+  // Body (shirt)
+  for(let x=1;x<=6;x++) for(let y=5;y<=9;y++) px(x,y,shirt);
+  if(gender==='f'){
+    // Skirt
+    for(let x=1;x<=6;x++) for(let y=10;y<=14;y++) px(x,y,pants);
+    // Legs
+    px(2,15,skin); px(3,15,skin); px(4,15,skin); px(5,15,skin);
+    px(2,16,skin); px(5,16,skin);
+  } else {
+    // Pants
+    for(let y=10;y<=13;y++){ px(1,y,pants); px(2,y,pants); px(5,y,pants); px(6,y,pants); px(3,y,'#1a0a00'); px(4,y,'#1a0a00'); }
+    // Feet
+    px(2,14,hair); px(3,14,hair); px(4,14,hair); px(5,14,hair);
+  }
+  // Arms
+  px(0,5,skin); px(0,6,skin); px(0,7,skin);
+  px(7,5,skin); px(7,6,skin); px(7,7,skin);
+}
+
+// =====================================================================
+// GÖREV SİSTEMİ — 27 görev, Lv1-9, her level 3 görev
+// =====================================================================
+const LEVEL_QUESTS = [
+  // --- Seviye 1 ---
+  {id:'1a', level:1, icon:'🌼', desc:'3 Papatya hasat et',          type:'harvest',    flower:'papatya',  count:3,   reward:{coins:40,  xp:25}},
+  {id:'1b', level:1, icon:'💸', desc:'İlk müşteriye çiçek sat',     type:'sell',       flower:null,       count:1,   reward:{coins:30,  xp:20}},
+  {id:'1c', level:1, icon:'💰', desc:'100 coin kazan',              type:'earn',       flower:null,       count:100, reward:{coins:25,  xp:15}},
+  // --- Seviye 2 ---
+  {id:'2a', level:2, icon:'🌹', desc:'5 Gül hasat et',              type:'harvest',    flower:'gul',      count:5,   reward:{coins:90,  xp:45}},
+  {id:'2b', level:2, icon:'⚗️', desc:'2 kez gübre uygula',         type:'fertilize',  flower:null,       count:2,   reward:{coins:60,  xp:35}},
+  {id:'2c', level:2, icon:'💸', desc:'Müşteriye 3 kez çiçek sat',  type:'sell',       flower:null,       count:3,   reward:{coins:70,  xp:40}},
+  // --- Seviye 3 ---
+  {id:'3a', level:3, icon:'🌻', desc:'3 Ayçiçeği hasat et',        type:'harvest',    flower:'aycicegi', count:3,   reward:{coins:130, xp:65}},
+  {id:'3b', level:3, icon:'💰', desc:'500 coin kazan',             type:'earn',       flower:null,       count:500, reward:{coins:100, xp:55}},
+  {id:'3c', level:3, icon:'🏡', desc:'2. tarlayı satın al',        type:'farm',       flower:null,       count:2,   reward:{coins:150, xp:70}},
+  // --- Seviye 4 ---
+  {id:'4a', level:4, icon:'🌷', desc:'4 Lale hasat et',            type:'harvest',    flower:'lale',     count:4,   reward:{coins:200, xp:90}},
+  {id:'4b', level:4, icon:'🚜', desc:'Mini Traktör satın al',      type:'tractor',    flower:null,       count:2,   reward:{coins:180, xp:85}},
+  {id:'4c', level:4, icon:'💸', desc:'Müşteriye 5 kez çiçek sat', type:'sell',       flower:null,       count:5,   reward:{coins:160, xp:80}},
+  // --- Seviye 5 ---
+  {id:'5a', level:5, icon:'🌾', desc:'2 Zambak hasat et',          type:'harvest',    flower:'zambak',   count:2,   reward:{coins:300, xp:110}},
+  {id:'5b', level:5, icon:'⚗️', desc:'5 kez gübre uygula',        type:'fertilize',  flower:null,       count:5,   reward:{coins:250, xp:100}},
+  {id:'5c', level:5, icon:'💰', desc:'1500 coin kazan',            type:'earn',       flower:null,       count:1500,reward:{coins:220, xp:95}},
+  // --- Seviye 6 ---
+  {id:'6a', level:6, icon:'🌸', desc:'3 Kiraz Çiçeği hasat et',   type:'harvest',    flower:'kiraz',    count:3,   reward:{coins:450, xp:140}},
+  {id:'6b', level:6, icon:'🏡', desc:'3. tarlayı satın al',       type:'farm',       flower:null,       count:3,   reward:{coins:400, xp:130}},
+  {id:'6c', level:6, icon:'💸', desc:'Müşteriye 8 kez çiçek sat', type:'sell',       flower:null,       count:8,   reward:{coins:350, xp:120}},
+  // --- Seviye 7 ---
+  {id:'7a', level:7, icon:'🌺', desc:'2 Hibiskus hasat et',        type:'harvest',    flower:'hibiskus', count:2,   reward:{coins:600, xp:170}},
+  {id:'7b', level:7, icon:'💰', desc:'3000 coin kazan',            type:'earn',       flower:null,       count:3000,reward:{coins:500, xp:155}},
+  {id:'7c', level:7, icon:'⚗️', desc:'10 kez gübre uygula',       type:'fertilize',  flower:null,       count:10,  reward:{coins:450, xp:145}},
+  // --- Seviye 8 ---
+  {id:'8a', level:8, icon:'🚜', desc:'Standart Traktör satın al', type:'tractor',    flower:null,       count:3,   reward:{coins:800, xp:200}},
+  {id:'8b', level:8, icon:'🌺', desc:'4 Hibiskus hasat et',       type:'harvest',    flower:'hibiskus', count:4,   reward:{coins:750, xp:195}},
+  {id:'8c', level:8, icon:'💸', desc:'Müşteriye 12 kez sat',      type:'sell',       flower:null,       count:12,  reward:{coins:700, xp:185}},
+  // --- Seviye 9 ---
+  {id:'9a', level:9, icon:'🪷', desc:'2 Lotus hasat et',          type:'harvest',    flower:'lotus',    count:2,   reward:{coins:1100,xp:260}},
+  {id:'9b', level:9, icon:'🏡', desc:'4. tarlayı satın al',       type:'farm',       flower:null,       count:4,   reward:{coins:950, xp:240}},
+  {id:'9c', level:9, icon:'💰', desc:'6000 coin kazan',           type:'earn',       flower:null,       count:6000,reward:{coins:850, xp:220}},
+];
+
+function questKey(q) { return 'qst_'+q.id; }
+
+function getClaimableCount() {
+  if(!state.questProgress) return 0;
+  return LEVEL_QUESTS.filter(q => {
+    if(q.level > state.level) return false;
+    const key = questKey(q);
+    return !state.questProgress[key+'_claimed'] && (state.questProgress[key]||0) >= q.count;
+  }).length;
+}
+
+function trackQuest(type, flower, amount) {
+  if(!state.questProgress) state.questProgress = {};
+  LEVEL_QUESTS.forEach(q => {
+    if(q.level > state.level) return;
+    const key = questKey(q);
+    if(state.questProgress[key+'_claimed']) return;
+    if(q.type !== type) return;
+    if(q.flower && q.flower !== (flower||'')) return;
+    if(type === 'tractor') {
+      state.questProgress[key] = Math.max(state.questProgress[key]||0, amount||1);
+    } else if(type === 'farm') {
+      state.questProgress[key] = Math.max(state.questProgress[key]||0, amount||1);
+    } else {
+      state.questProgress[key] = Math.min(q.count, (state.questProgress[key]||0) + (amount||1));
+    }
+  });
+  updateQuestBadge();
+  renderSideQuests();
+  if(document.getElementById('quest-popup-overlay')?.classList.contains('active')) renderQuestPopupContent();
+}
+
+function claimQuest(qid) {
+  const q = LEVEL_QUESTS.find(x=>x.id===qid);
+  if(!q) return;
+  const key = questKey(q);
+  if((state.questProgress[key]||0) < q.count) return;
+  if(state.questProgress[key+'_claimed']) return;
+  state.questProgress[key+'_claimed'] = true;
+  state.coins += q.reward.coins;
+  // Add XP without triggering level-up check yet (use raw add)
+  state.xp += q.reward.xp;
+  showNotif(`✅ Görev tamamlandı! +${q.reward.coins}💰 +${q.reward.xp}XP`, 'success');
+  showCoinSparkle('+'+q.reward.coins+'💰');
+
+  // Check if all quests for this level are now claimed AND xp is at cap → level up
+  const needed = xpNeeded(state.level);
+  if(state.xp >= needed && allQuestsClaimed(state.level)) {
+    state.xp -= needed;
+    state.level++;
+    showLevelUp();
+    showNotif(`⭐ Seviye ${state.level}! Yeni içerikler açıldı!`, 'success');
+    renderFarms();
+  } else if(state.xp >= needed) {
+    state.xp = needed - 1; // still capped
+  }
+
+  renderHUD();
+  renderQuestPopupContent();
+  renderSideQuests();
+  updateQuestBadge();
+}
+
+function updateQuestBadge() {
+  const n = getClaimableCount();
+  const hudBadge = document.getElementById('quest-hud-badge');
+  const mobBadge = document.getElementById('mob-quest-badge');
+  if(hudBadge) { hudBadge.style.display = n>0?'flex':'none'; hudBadge.textContent=n; }
+  if(mobBadge) { mobBadge.style.display = n>0?'flex':'none'; mobBadge.textContent=n; }
+}
+
+function openQuestPopup() {
+  document.getElementById('quest-popup-overlay').classList.add('active');
+  renderQuestPopupContent();
+}
+function closeQuestPopup() {
+  document.getElementById('quest-popup-overlay').classList.remove('active');
+}
+
+function renderQuestPopupContent() {
+  const c = document.getElementById('quest-popup-content');
+  if(!c) return;
+  if(!state.questProgress) state.questProgress = {};
+
+  // Group by level
+  const levels = [...new Set(LEVEL_QUESTS.map(q=>q.level))].sort((a,b)=>a-b);
+  let html = '';
+
+  levels.forEach(lvl => {
+    const quests = LEVEL_QUESTS.filter(q=>q.level===lvl);
+    const locked = lvl > state.level;
+    html += `<div class="quest-level-group">
+      <div class="quest-level-header">⭐ Seviye ${lvl} Görevleri ${locked?'🔒':''}</div>
+      <div class="quest-grid">`;
+
+    quests.forEach(q => {
+      const key = questKey(q);
+      const prog = state.questProgress[key]||0;
+      const claimed = !!state.questProgress[key+'_claimed'];
+      const claimable = !claimed && prog >= q.count;
+      const pct = Math.min(100, (prog/q.count)*100);
+
+      let rowClass = 'quest-row';
+      if(claimed) rowClass += ' done';
+      else if(claimable) rowClass += ' claimable';
+
+      let rightEl = '';
+      if(claimed) {
+        rightEl = `<div class="quest-done-badge">✅</div>`;
+      } else if(claimable) {
+        rightEl = `<button class="quest-claim-btn" onclick="claimQuest('${q.id}')">🎁 AL!</button>`;
+      } else if(locked) {
+        rightEl = `<div class="quest-locked-badge">🔒Lv${q.level}</div>`;
+      }
+
+      html += `<div class="${rowClass}" style="${locked?'opacity:.45;pointer-events:none':''}">
+        <div class="quest-row-icon">${q.icon}</div>
+        <div class="quest-row-body">
+          <div class="quest-row-desc">${q.desc}</div>
+          <div class="quest-row-reward">🎁 +${q.reward.coins}💰 +${q.reward.xp}XP</div>
+          ${!claimed && !locked ? `<div class="quest-row-prog-wrap">
+            <div class="quest-row-prog"><div class="quest-row-prog-fill" style="width:${pct}%"></div></div>
+            <div class="quest-row-count">${prog}/${q.count}</div>
+          </div>` : ''}
+        </div>
+        ${rightEl}
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  c.innerHTML = html;
+}
+
+// Keep old renderQuestPanel as no-op since we no longer use the floating panel
+function renderQuestPanel() { updateQuestBadge(); renderSideQuests(); }
+
+function renderSideQuests() {
+  if(!state || !state.level) return;
+  if(!state.questProgress) state.questProgress = {};
+
+  const levelQuests = LEVEL_QUESTS.filter(q => q.level === state.level);
+  const emptyMsg = '<div style="font-size:12px;color:var(--w3);text-align:center;padding:4px">Tüm görevler tamam! 🎉</div>';
+
+  // Format progress label based on quest type
+  function fmtCount(q, prog) {
+    if(q.type === 'earn') return prog + '/' + q.count + '💰';
+    return prog + '/' + q.count;
+  }
+
+  let html = '';
+  if(!levelQuests.length) {
+    html = emptyMsg;
+  } else {
+    levelQuests.forEach(q => {
+      const key = questKey(q);
+      const prog = state.questProgress[key] || 0;
+      const claimed = !!state.questProgress[key+'_claimed'];
+      const claimable = !claimed && prog >= q.count;
+      const pct = Math.min(100, (prog / q.count) * 100).toFixed(1);
+
+      let cls = 'sq-item';
+      if(claimed) cls += ' sq-done';
+      else if(claimable) cls += ' sq-claimable';
+
+      html += `<div class="${cls}">
+        <div class="sq-icon-desc"><span class="sq-icon">${q.icon}</span><span>${q.desc}</span></div>`;
+
+      if(claimed) {
+        html += `<div style="font-size:11px;color:var(--gold4);text-align:right">✅ Tamamlandı</div>`;
+      } else {
+        html += `<div class="sq-prog-row">
+          <div class="sq-bar"><div class="sq-bar-fill" style="width:${pct}%"></div></div>
+          <div class="sq-count">${fmtCount(q, prog)}</div>
+        </div>`;
+        if(claimable) {
+          html += `<button class="sq-claim-btn" onclick="claimQuest('${q.id}')">🎁 AL!</button>`;
+        } else {
+          html += `<div style="font-size:10px;color:var(--gold3)">+${q.reward.coins}💰 +${q.reward.xp}XP</div>`;
+        }
+      }
+      html += `</div>`;
+    });
+  }
+
+  const list = document.getElementById('side-quest-list');
+  if(list) list.innerHTML = html;
+
+  const mobStrip = document.getElementById('mob-quest-strip');
+  const mobList = document.getElementById('mob-sq-list');
+  if(mobStrip && mobList) {
+    mobList.innerHTML = html;
+    mobStrip.style.display = isMobile() ? 'block' : 'none';
+  }
+}
+
+// =====================================================================
+// MÜŞTERİ DİYALOGLARI — 3 aşamalı: geliş, kabul, red
+// =====================================================================
+const CUSTOMER_GREETINGS = [
+  'Merhaba! Bugün güzel çiçekler var mı?',
+  'İyi günler! Ne tavsiye edersiniz?',
+  'Selam! Çiçek almak istiyorum.',
+  'Bir hediye almam lazım, yardımcı olur musunuz?',
+  'Çiftliğiniz çok şirin görünüyor!',
+  'Uzaktan geliyorum, değer miydi?',
+  'Çiçekleriniz çok renkli olmuş!',
+  'Anneme sürpriz yapacağım.',
+  'Düğün için çiçek arıyordum.',
+  'Bahçeme renk katmak istiyorum.',
+];
+
+const CUSTOMER_ACCEPT = [
+  'Teşekkürler, çok mutlu oldum! 😊',
+  'Harika, hemen alıyorum!',
+  'Ne kadar güzel, teşekkür ederim!',
+  'Sağ olun, iyi günler!',
+  'Mükemmel! Sevineceğe.',
+  'Tam aradığım buydu, çok teşekkür!',
+];
+
+const CUSTOMER_REJECT = [
+  'Tamam, belki başka zaman. Görüşürüz! 👋',
+  'Anladım, iyi günler...',
+  'Peki, bir dahaki sefere! 🙂',
+  'Olsun, uğramak istedim. Görüşürüz!',
+  'Güle güle! Yine gelirim.',
+];
+
+const CUSTOMER_FLOWER_LINES = {
+  papatya:  ['Bu papatyalar ne taze!','Annem papatya sever, iyi oldu.'],
+  kaktus:   ['Kaktüs ofisime yakışır.','Dayanıklı bir bitki, sevdim.'],
+  gul:      ['Hanımıma gül alıyorum 🌹','Güller çok güzel açmış!'],
+  aycicegi: ['Ayçiçeği görünce içim açıldı!','Bu sarı renk çok canlı!'],
+  lale:     ['Hollanda laleleri gibi güzel!','Bu renk çok hoşuma gitti.'],
+  zambak:   ['Zambak çok zarif bir çiçek.','Hediye için mükemmel.'],
+  kiraz:    ['Kiraz çiçeği görmek harika!','Çok narin ve güzel!'],
+  hibiskus: ['Hibiskus çayı yaparım belki!','Tropik havası var.'],
+  lotus:    ['Lotus nadide bir çiçek!','Çok özel bir seçim bu.'],
+  buket:    ['Tam istediğim gibi bir buket!','Düğün için alacağım.'],
+};
+
+function getRandLine(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+function getCustomerDialog(flowerId) {
+  const flowerLine = (CUSTOMER_FLOWER_LINES[flowerId]||[])[Math.floor(Math.random()*2)] || '';
+  const greeting = getRandLine(CUSTOMER_GREETINGS);
+  // Mix greeting with flower-specific comment
+  return flowerLine || greeting;
+}
+
+// =====================================================================
+// MÜŞTERİLER
+// =====================================================================
+function spawnCustomer() {
+  if(state.dayPhase==='night') return; // no customers at night
+  const avail=FLOWERS.filter(f=>(state.inventory['flower_'+f.id]||0)>0);
+  if(!avail.length||customers.length>=3) return;
+  const flower=avail[Math.floor(Math.random()*avail.length)];
+  const maxAmt=Math.min(state.inventory['flower_'+flower.id],5);
+  const amount=1+Math.floor(Math.random()*maxAmt);
+  const priceMulti=0.92+Math.random()*0.28;
+  const price=Math.floor(flower.sellPrice*amount*priceMulti);
+  const custData=CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
+  customers.push({
+    id:Date.now(),
+    name:custData[0], gender:custData[1], palette:custData[2],
+    flower, amount, price, timer:50, maxTimer:50,
+    greeting: getRandLine(CUSTOMER_GREETINGS),
+    flowerLine: getCustomerDialog(flower.id),
+    dialogPhase: 'greet', // greet | accept | reject
+    dialogText: '',
+  });
+  renderCustomers();
+}
+
+function renderCustomers() {
+  const panel=document.getElementById('customer-panel');
+  panel.innerHTML='';
+  customers.forEach(c=>{
+    const pct=(c.timer/c.maxTimer*100).toFixed(1);
+    const card=document.createElement('div');
+    card.className='cust-card'; card.id='cc-'+c.id;
+
+    // Balloon text & class
+    const balloonClass = c.dialogPhase==='accept' ? 'accept' : c.dialogPhase==='reject' ? 'reject' : 'greet';
+    const balloonText = c.dialogPhase==='greet'
+      ? `💬 ${c.greeting}`
+      : c.dialogPhase==='accept'
+        ? `✅ ${getRandLine(CUSTOMER_ACCEPT)}`
+        : `👋 ${getRandLine(CUSTOMER_REJECT)}`;
+
+    // Build avatar
+    const canvas=document.createElement('canvas');
+    canvas.className='cust-avatar'; canvas.width=32; canvas.height=48;
+    canvas.style.cssText='width:28px;height:42px;flex-shrink:0';
+    drawCustomerAvatar(canvas, c.gender, c.palette);
+
+    card.innerHTML=`
+      <div class="cust-balloon ${balloonClass}" id="balloon-${c.id}">${balloonText}</div>
+      <div class="cust-top">
+        <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0" id="avatar-${c.id}"></div>
+        <div class="cust-info">
+          <div class="cust-name">${c.name}</div>
+          <div class="cust-offer">${c.flower.emoji} ${c.amount} adet → <b style="color:var(--gold4)">💰${c.price}</b></div>
+          ${c.dialogPhase==='greet' ? `<div style="font-size:12px;color:var(--w3);margin-top:1px;font-style:italic">${c.flowerLine}</div>` : ''}
+        </div>
+      </div>
+      <div class="cust-timer-bar" id="cust-timer-bar-${c.id}" style="${c.dialogPhase!=='greet'?'display:none':''}">
+        <div id="ctf-${c.id}" class="cust-timer-fill" style="width:${pct}%"></div>
+      </div>
+      <div class="cust-btns" id="cust-btns-${c.id}" style="${c.dialogPhase!=='greet'?'display:none':''}">
+        <button class="btn-ok" onclick="acceptCustomer(${c.id})">✓ Kabul</button>
+        <button class="btn-no" onclick="rejectCustomer(${c.id})">✕ Reddet</button>
+      </div>
+    `;
+    panel.appendChild(card);
+    const avatarSlot=card.querySelector('#avatar-'+c.id);
+    if(avatarSlot) avatarSlot.appendChild(canvas);
+  });
+}
+
+function acceptCustomer(id) {
+  const idx=customers.findIndex(c=>c.id===id);
+  if(idx===-1) return;
+  const c=customers[idx];
+  if(c.dialogPhase!=='greet') return;
+  const k='flower_'+c.flower.id;
+  if((state.inventory[k]||0)<c.amount){ showNotif('Yeterli çiçek yok!','error'); return; }
+
+  // Phase transition: show accept balloon, hide buttons
+  state.inventory[k]-=c.amount;
+  state.coins+=c.price;
+  state.stats.sold+=c.amount;
+  state.stats.earned+=c.price;
+  const fidx=FLOWERS.findIndex(f=>f.id===c.flower.id);
+  const xpGain=saleXP(fidx,c.amount);
+  addXP(xpGain);
+  trackQuest('sell', c.flower.id, c.amount);
+  trackQuest('earn', null, c.price);
+  showNotif(`💰 +${c.price} coin! +${xpGain} XP`,'success');
+  showCoinSparkle('+'+c.price+'💰');
+
+  // Show accept dialog then remove after delay
+  c.dialogPhase = 'accept';
+  const card = document.getElementById('cc-'+c.id);
+  if(card) {
+    const balloon = document.getElementById('balloon-'+c.id);
+    const btns = document.getElementById('cust-btns-'+c.id);
+    const timerBar = document.getElementById('cust-timer-bar-'+c.id);
+    if(balloon) { balloon.className='cust-balloon accept'; balloon.textContent='✅ '+getRandLine(CUSTOMER_ACCEPT); }
+    if(btns) btns.style.display='none';
+    if(timerBar) timerBar.style.display='none';
+    card.style.transition='transform .6s ease, opacity .6s ease';
+    setTimeout(()=>{ card.style.transform='translateX(110%)'; card.style.opacity='0'; },1800);
+  }
+  setTimeout(()=>{
+    customers=customers.filter(x=>x.id!==id);
+    renderInventory(); renderHUD();
+    // Don't fully re-render customers to avoid interrupting other cards
+  }, 2500);
+}
+
+function rejectCustomer(id) {
+  const idx=customers.findIndex(c=>c.id===id);
+  if(idx===-1) return;
+  const c=customers[idx];
+  if(c.dialogPhase!=='greet') return;
+
+  c.dialogPhase = 'reject';
+  const card = document.getElementById('cc-'+c.id);
+  if(card) {
+    const balloon = document.getElementById('balloon-'+c.id);
+    const btns = document.getElementById('cust-btns-'+c.id);
+    const timerBar = document.getElementById('cust-timer-bar-'+c.id);
+    if(balloon) { balloon.className='cust-balloon reject'; balloon.textContent='👋 '+getRandLine(CUSTOMER_REJECT); }
+    if(btns) btns.style.display='none';
+    if(timerBar) timerBar.style.display='none';
+    card.style.transition='transform .8s ease, opacity .8s ease';
+    setTimeout(()=>{ card.style.transform='translateX(110%)'; card.style.opacity='0'; },1400);
+  }
+  setTimeout(()=>{
+    customers=customers.filter(x=>x.id!==id);
+  }, 2300);
+}
+
+// =====================================================================
+// GAME LOOPS
+// =====================================================================
+let gameLoopIds = [];
+
+function startLoops() {
+  // Clear any previous loops first
+  stopLoops();
+
+  // === FAST BAR UPDATE — 200ms, only touches width, no DOM rebuild ===
+  gameLoopIds.push(setInterval(()=>{
+    state.farms.forEach((farm,fi)=>{
+      farm.cells.forEach((cell,ci)=>{
+        if(cell.state==='empty'||cell.state==='ready') return;
+        const fillEl = document.querySelector(`#fg-${fi} .cell:nth-child(${ci+1}) .cell-prog-fill`);
+        if(fillEl) fillEl.style.width = (cell.progress*100).toFixed(2)+'%';
+      });
+    });
+  }, 200));
+
+  // === SLOW STATE TICK — 1s, advances progress, rebuilds DOM only on stage change ===
+  gameLoopIds.push(setInterval(()=>{
+    let stageChanged=false;
+    let autoHarvestCount=0;
+    state.farms.forEach((farm,fi)=>{
+      farm.cells.forEach(cell=>{
+        if(cell.state==='empty'||cell.state==='ready') return;
+        const f=FLOWERS.find(x=>x.id===cell.flower); if(!f) return;
+        const boost=cell.fertilizer?(FERTILIZERS.find(x=>x.id===cell.fertilizer)?.boost||0):0;
+        const multi = state.dayPhase==='night' ? 0.9 : state.dayPhase==='sunset'||state.dayPhase==='dawn' ? 0.95 : 1;
+        const prev=cell.state;
+        cell.progress=Math.min(1,cell.progress+(1/f.growTime)*multi*(1+boost));
+        if(cell.progress<.25) cell.state='seed';
+        else if(cell.progress<.6) cell.state='sprout';
+        else if(cell.progress<1) cell.state='bloom';
+        else{ cell.state='ready'; cell.progress=1; }
+        if(cell.state!==prev) stageChanged=true;
+      });
+      // Auto-harvest ready cells on tractor farms
+      if(farm.autoHarvest) {
+        const n = autoHarvestFarm(fi);
+        autoHarvestCount += n;
+        if(n>0) stageChanged=true;
+      }
+    });
+    if(stageChanged) renderFarms();
+    renderHUD();
+  },1000));
+
+  // 4-phase day cycle: Gündüz(170s) → Gün Batımı(25s) → Gece(25s) → Şafak(20s) = 240s total
+  gameLoopIds.push(setInterval(()=>{
+    if(!state.nightCycle) return;
+    timeElapsed++;
+    const CYCLE = 240;
+    const t = timeElapsed % CYCLE;
+    const prevPhase = state.dayPhase || 'day';
+
+    let phase;
+    if(t < 170)       phase = 'day';
+    else if(t < 195)  phase = 'sunset';
+    else if(t < 220)  phase = 'night';
+    else              phase = 'dawn';
+
+    const wasNight = state.isNight;
+    state.isNight = (phase === 'night');
+    state.dayPhase = phase;
+
+    if(phase !== prevPhase) {
+      if(phase === 'day' && timeElapsed > 0) { state.day++; }
+      const msgs = {day:'☀️ Günaydın! Yeni bir gün.', sunset:'🌅 Gün batıyor...', night:'🌙 Gece oldu!', dawn:'🌄 Şafak söküyor...'};
+      showNotif(msgs[phase], 'info');
+      updateDayPhase(phase);
+      renderHUD();
+    }
+  },1000));
+
+  // Customer spawn
+  gameLoopIds.push(setInterval(spawnCustomer,15000));
+
+  // Customer timer
+  gameLoopIds.push(setInterval(()=>{
+    const before=customers.length;
+    customers=customers.filter(c=>{
+      c.timer-=.5;
+      const el=document.getElementById('ctf-'+c.id);
+      if(el) el.style.width=(c.timer/c.maxTimer*100)+'%';
+      return c.timer>0;
+    });
+    if(customers.length<before) renderCustomers();
+  },500));
+
+  // Auto save
+  gameLoopIds.push(setInterval(()=>{ if(state.autoSave) saveGame(); },120000));
+
+  // First customer after 18s
+  gameLoopIds.push(setTimeout(spawnCustomer,18000));
+}
+
+function stopLoops() {
+  gameLoopIds.forEach(id => { clearInterval(id); clearTimeout(id); });
+  gameLoopIds = [];
+}
+
+// =====================================================================
+// SAVE
+// =====================================================================
+function saveGame(){ localStorage.setItem('melindaSave',JSON.stringify(state)); }
+
+// =====================================================================
+// SETTINGS
+// =====================================================================
+function toggleAutoSave(){
+  state.autoSave=!state.autoSave;
+  const btn=document.getElementById('auto-save-toggle');
+  btn.textContent=state.autoSave?'AÇIK':'KAPALI';
+  btn.className='toggle-btn '+(state.autoSave?'on':'off');
+}
+function toggleNightCycle(){
+  state.nightCycle=!state.nightCycle;
+  const btn=document.getElementById('night-cycle-toggle');
+  btn.textContent=state.nightCycle?'AÇIK':'KAPALI';
+  btn.className='toggle-btn '+(state.nightCycle?'on':'off');
+}
+function showConfirm(title, msg, onYes) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  const btn = document.getElementById('confirm-yes-btn');
+  btn.onclick = () => { closePopup('confirm-popup'); onYes(); };
+  openPopup('confirm-popup');
+}
+
+function confirmQuit(){
+  showConfirm('🚪 Ana Menüye Çık', 'İlerlemeniz kaydedilecek. Ana menüye dönmek istiyor musunuz?', () => {
+    saveGame();
+    stopLoops();
+    customers = [];
+    timeElapsed = 0;
+    closePopup('settings-popup');
+    const overlay = document.getElementById('day-overlay');
+    if(overlay) overlay.style.background = 'transparent';
+    const hud = document.querySelector('.hud');
+    if(hud) { hud.style.background = ''; hud.style.borderBottomColor = ''; }
+    showScreen('intro-screen');
+    document.getElementById('continue-btn').style.display='';
+  });
+}
+function confirmReset(){
+  showConfirm('🗑 Sıfırla', 'Tüm ilerleme kalıcı olarak silinecek! Bu işlem geri alınamaz.', () => {
+    stopLoops();
+    customers = [];
+    timeElapsed = 0;
+    state = {};
+    localStorage.removeItem('melindaSave');
+    const overlay = document.getElementById('day-overlay');
+    if(overlay) overlay.style.background = 'transparent';
+    const hud = document.querySelector('.hud');
+    if(hud) { hud.style.background = ''; hud.style.borderBottomColor = ''; }
+    document.getElementById('continue-btn').style.display='none';
+    closePopup('settings-popup');
+    showScreen('intro-screen');
+  });
+}
+
+// =====================================================================
+// POPUP
+// =====================================================================
+function openPopup(id){ document.getElementById(id)?.classList.add('active'); }
+function closePopup(id){ document.getElementById(id)?.classList.remove('active'); }
+document.querySelectorAll('.popup-overlay').forEach(el=>{
+  el.addEventListener('click',e=>{ if(e.target===el) el.classList.remove('active'); });
+});
+
+// =====================================================================
+// NOTIFICATIONS
+// =====================================================================
+function showNotif(msg,type='info'){
+  const box=document.getElementById('notif-box');
+  while(box.children.length>=5) box.firstChild.remove();
+  const n=document.createElement('div'); n.className='notif '+type; n.textContent=msg;
+  box.appendChild(n);
+  setTimeout(()=>{ n.style.transition='opacity .4s,transform .4s'; n.style.opacity='0'; n.style.transform='translateX(-110%)'; setTimeout(()=>n.remove(),400); },5500);
+}
+function showCoinSparkle(text){
+  const el=document.createElement('div'); el.className='coin-sparkle'; el.textContent=text;
+  el.style.cssText=`left:${rand(40,60)}%;top:${rand(30,60)}%`;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),1200);
+}
+
+// =====================================================================
+// FULLSCREEN
+// =====================================================================
+function toggleFullscreen() {
+  const el = document.documentElement;
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
+  const isFsCSS = document.body.classList.contains('fs-css');
+
+  // iOS Safari doesn't support requestFullscreen — use CSS fullscreen trick
+  const supportsNativeFs = !!(el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen);
+
+  if (supportsNativeFs) {
+    if (!isFs) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      req.call(el).then(() => {
+        // Try to lock landscape on mobile after entering fullscreen
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(()=>{});
+          }
+        } catch(e) {}
+      }).catch(() => {
+        // Native failed, fall back to CSS fullscreen
+        applyCssFullscreen();
+      });
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      exit.call(document).catch(()=>{});
+      try { if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){}
+    }
+  } else {
+    // iOS / no native support: CSS fullscreen toggle
+    if (isFsCSS) {
+      removeCssFullscreen();
+    } else {
+      applyCssFullscreen();
+    }
+  }
+}
+
+function applyCssFullscreen() {
+  document.body.classList.add('fs-css');
+  updateFsBtn();
+  // Scroll to hide browser chrome on mobile
+  window.scrollTo(0, 1);
+  setTimeout(() => updateMobileLayout(), 100);
+}
+
+function removeCssFullscreen() {
+  document.body.classList.remove('fs-css');
+  updateFsBtn();
+  setTimeout(() => updateMobileLayout(), 100);
+}
+
+function updateFsBtn() {
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement)
+              || document.body.classList.contains('fs-css');
+  const hudBtn = document.getElementById('fs-btn');
+  const menuBtn = document.getElementById('fs-menu-btn');
+  if (hudBtn) hudBtn.textContent = isFs ? '⊠' : '⛶';
+  if (menuBtn) menuBtn.innerHTML = isFs ? '⛶ &nbsp;KÜÇÜLT' : '⛶ &nbsp;TAM EKRAN';
+}
+
+document.addEventListener('fullscreenchange', () => { updateFsBtn(); setTimeout(updateMobileLayout, 100); });
+document.addEventListener('webkitfullscreenchange', () => { updateFsBtn(); setTimeout(updateMobileLayout, 100); });
+
+// =====================================================================
+// 4-PHASE DAY CYCLE VISUALS
+// =====================================================================
+const DAY_PHASES = {
+  day: {
+    overlay:'rgba(0,0,0,0)',       // screen black = no change
+    timeIcon:'☀️',
+    hudBg:'linear-gradient(180deg,#4a2a10,#3a1e08,#2a1504)',
+    hudBorder:'#7a4520',
+    hudTextColor:'var(--gold4)',
+    hudValColor:'var(--gold5)',
+  },
+  sunset: {
+    overlay:'rgba(80,20,0,0.45)',   // screen: warm orange glow across scene
+    timeIcon:'🌅',
+    hudBg:'linear-gradient(180deg,#5a2a08,#4a1a04,#3a1000)',
+    hudBorder:'#c45020',
+    hudTextColor:'#ffcc80',
+    hudValColor:'#ffe0b2',
+  },
+  night: {
+    overlay:'rgba(0,10,60,0.55)',   // screen: cool blue-indigo night wash
+    timeIcon:'🌙',
+    hudBg:'linear-gradient(180deg,#1a2060,#0e1440,#080e28)',
+    hudBorder:'#3a60c0',
+    hudTextColor:'#90caf9',
+    hudValColor:'#e3f2fd',
+  },
+  dawn: {
+    overlay:'rgba(60,10,50,0.35)',  // screen: faint purple dawn blush
+    timeIcon:'🌄',
+    hudBg:'linear-gradient(180deg,#4a2040,#341428,#200a18)',
+    hudBorder:'#a06090',
+    hudTextColor:'#f48fb1',
+    hudValColor:'#fce4ec',
+  },
+};
+
+function updateDayPhase(phase) {
+  if(!phase) phase = state.dayPhase || 'day';
+  const cfg = DAY_PHASES[phase] || DAY_PHASES.day;
+
+  const overlay = document.getElementById('day-overlay');
+  const timeIcon = document.getElementById('time-icon');
+  const hud = document.querySelector('.hud');
+
+  if(overlay) overlay.style.background = cfg.overlay;
+  if(timeIcon) timeIcon.textContent = cfg.timeIcon;
+
+  if(hud) {
+    hud.style.background = cfg.hudBg;
+    hud.style.borderBottomColor = cfg.hudBorder;
+    hud.querySelectorAll('.hud-chip').forEach(el => el.style.color = cfg.hudTextColor);
+    hud.querySelectorAll('.hud-chip-val').forEach(el => el.style.color = cfg.hudValColor);
+    hud.querySelectorAll('.hud-btn:not(.mkt)').forEach(el => el.style.color = cfg.hudTextColor);
+  }
+
+  // Intro screen night sync
+  const intro = document.getElementById('intro-screen');
+  if(intro) intro.classList.toggle('night', phase === 'night');
+
+  renderSideQuests();
+}
+
+function updateNightMode() {
+  updateDayPhase(state.dayPhase || (state.isNight ? 'night' : 'day'));
+}
+
+function getDayPhaseDesc() {
+  const descs = { day:'☀️ Gündüz: normal büyüme', sunset:'🌅 Gün batımı: büyüme yavaşlıyor', night:'🌙 Gece: büyüme %10 yavaş', dawn:'🌄 Şafak: güzel bir sabah!' };
+  return descs[state.dayPhase || 'day'];
+}
+</script>
+</body>
+</html>
